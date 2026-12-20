@@ -4,9 +4,15 @@
 
 ## 时间约定
 
-星历与事件求根输入使用 TT 的 Julian Day；历法查询和地平观测使用 UT1。事件时间由 `JulianTime` 表示，包含 `jdTT`、估算的 `jdUT1` 和 `deltaTSeconds`。
+星历与事件求根输入使用 TT 的 Julian Day；历法查询和地平观测使用 UT1。事件时间由 `JulianTime` 表示，包含 `jdTT`、估算的 `jdUT1`、用于民用显示的 `jdUTC` 和 `deltaTSeconds`。
 
-lite 时间层约定 `UTC ≈ UT1`，不携带闰秒、TAI 或 EOP 表；TT 仍通过 `TT = UT1 + ΔT` 单独计算。`JulianTime` 保存 `jdUT1`、`jdTT` 和 `deltaTSeconds`，`ZonedTime` 表示强制带 `offsetMinutes` 的民用时间。`JulianTime.fromDate()` 只读取原生 `Date.getTime()`，不会拆分或重新解释原生 Date 的年月日。历法查询可直接接收 `JulianTime`。事件的 `time` 是不带时区的 `JulianTime`；需要民用钟表时调用 `event.time.toZonedTime(offsetMinutes)`。
+时间层内置 1960～1971 年的历史 UTC 频率调整（俗称“橡皮秒”）和 1972 年以来的
+IERS 闰秒表。民用钟表按 `TT = UTC + (TAI−UTC) + 32.184s` 换算，再用
+`UT1 = TT − ΔT` 得到估算 UT1。1960 年以前没有可统一套用的规范 UTC 历史，仍采用
+`UTC ≈ UT1`。包内不携带 `finals2000A` 等每日 EOP 数据，因此不是毫秒级 DUT1
+服务。`ZonedTime` 表示强制带 `offsetMinutes` 的民用时间；`JulianTime.fromDate()`
+只读取原生 `Date.getTime()`，不会拆分或重新解释原生 Date 的年月日。事件需要民用
+钟表时调用 `event.time.toZonedTime(offsetMinutes)`。
 
 民用日期从 1582-10-15 起用格里历，之前用儒略历；1582-10-05 至 14 为缺日。
 天文年号 0 表示公元前 1 年。固定时区不会自动处理夏令时。
@@ -21,6 +27,21 @@ const clock = new ZonedTime({
 console.log(now.jdTT, clock.toJulianTime().jdUT1);
 console.log(now.toZonedTime(480));
 ```
+
+需要直接处理时间尺度时，可使用 `JulianTime.fromUTC(jdUTC)`、`utcToTt()`、
+`utcToUt1()`、`ttToUtc()`、`ut1ToUtc()` 与 `taiMinusUtcSeconds()`。裸数值传给
+`JulianTime`、`JulianTime.fromUT1()` 或观测接口时仍表示 JD(UT1)，没有改成 UTC。
+JavaScript `Date` 不能表示闰秒标签 `23:59:60`，但普通 UTC 时刻及闰秒前后的
+offset 阶梯会按内置表处理。
+
+ΔT 年表中 1962～2025 年的控制点由 IERS 20 C04 每日 UT1−UTC 在各年 1 月 1 日
+的值换算。库只保存年度控制点，不携带完整 C04 文件；因此 `utcToUt1()` 是紧凑
+估算，不应代替需要逐日 EOP 的高精度 UT1 服务。
+
+闰秒表当前同步至 **IERS Bulletin C 72（2026-07）**，文件有效期至
+2027-06-28；在下一次更新前，最后已知的 `TAI−UTC = 37s` 会继续沿用。闰秒无法
+提前长期预测，如果 IERS 以后宣布新的闰秒，需要升级数据表。相关版本信息可从
+`LEAP_SECOND_INFO` 读取。
 
 已经有 `ZonedTime` 时可直接转换同一物理瞬间的固定时区显示：
 
@@ -59,7 +80,7 @@ const restored = new JulianTime(JSON.parse(JSON.stringify(summer.time)));
 console.log(restored.toZonedTime(480));
 ```
 
-`solve…` 直接返回时间对象，可读取 `.jdTT/.jdUT1` 或调用时间转换方法。
+`solve…` 直接返回时间对象，可读取 `.jdTT/.jdUT1/.jdUTC` 或调用时间转换方法。
 底层通用数学搜索 `searchCrossings/searchAngleCrossings` 不绑定天文时标，返回 `{ time: number }` 数组。
 
 ## 农历转换
@@ -179,8 +200,9 @@ const calendar = calculateChineseCalendarYear(2461212, { eventAccuracy: 'fast' }
 它不会改写通用星体坐标或视位置的默认档位；这些接口需要在自己的调用中选择
 `accuracy`。真太阳时等其他算法也不会被事件档位全局改写。
 
-三档的 `solve…` 都直接返回 `JulianTime`，它实现共享结构类型 `AstroTime`：
-`{ jdTT, jdUT1, deltaTSeconds }`。
+三档的 `solve…` 都直接返回 `JulianTime`，它实现共享结构类型 `AstroTime`，并额外
+公开用于民用显示的 `jdUTC`。序列化结构为
+`{ jdTT, jdUT1, jdUTC, deltaTSeconds }`。
 可直接调用 `solveNewMoon(jdTT).toZonedTime(480)`。
 Fast 不接受显式 `toleranceSeconds` 或
 `solver: 'safeguarded'`，否则抛错。Mid/Accurate 支持这两个选项，但数值容差不等于绝对星历误差。
@@ -261,6 +283,8 @@ const pillars = calculateFourPillars(trueClock.instant, trueClock, {
 `LAT = LMT + equationOfTime`；`trueSolarTime()` 返回地方视太阳时。
 均时差由地心视太阳赤经和格林尼治视恒星时（GAST）计算。
 
+日期参考系采用 Vondrák 2011 自身的平黄赤交角和 IAU 2000B 章动；恒星时采用与同一参考系相容的 CIO／EO（`GAST = ERA − EO`），不是将 IAU 2006 的平恒星时多项式直接用于长期岁差。历史 ΔT（1953 年以前）使用 DE441 潮汐加速度 −25.936″/世纪² 的修正，并在 1950～1953 年平滑衔接至年度观测控制点。2026 年之前的年表及插值保持不变；之后衔接 2026-12-17 IERS 短期预测节点与 SMH 2016 长期抛物线。详见 [内核同步验证](./native-core-sync.md)。
+
 `SolarClock` 表示日柱、时柱计算所用的**太阳钟面**；对应物理瞬时由 `instant` 保存。
 该类型不提供 `offsetMinutes`、`toDate()` 或 `toJulianTime()`。传入 `ZonedTime` 时，原民用钟及其 offset 完整保存在 `sourceClock`；传数值 JD 或 `JulianTime` 时，因为没有来源时区，`sourceClock` 为 `null`。经度差和均时差修正使用完整 Julian Day，因此结果跨过午夜时，年月日会自然落到前一天或后一天。调用 `calculateFourPillars()` 时用 `solarClock.instant` 判定立春和节令，用 `SolarClock` 自身判定日柱和时柱。
 
@@ -326,7 +350,8 @@ console.log(instantToHijri(JulianTime.fromUT1(2451545), 480));
 - `solarToHijri` 接收民用年月日，不解释附带的时分秒或时区字段；
   `hijriToSolar` 返回民用年月日，不把它冒充某个物理瞬间。
 - `instantToHijri(time, offsetMinutes)` 接收 UT1 JD 或 `JulianTime`，必须指定固定时区
-  （整数分钟，±14 小时）。遵循本库 `UTC ≈ UT1` 的约定，**午夜换日，不是日落换日**。
+  （整数分钟，±14 小时）。`JulianTime` 按其 UTC 民用时刻显示，裸数值仍按 UT1
+  解释；**午夜换日，不是日落换日**。
 - 正反转换均支持民用年 −6000..10000，使用本库混合儒略历/格里历；缺日和非法月日会报错。
   历元 1 AH 对应此混合历的 622-07-16。回历年 0 和负数仅作序推，不代表历史伊斯兰纪年。
 - `HijriDate` 类型只包含 `year/month/day`；JS 输出记录只读。

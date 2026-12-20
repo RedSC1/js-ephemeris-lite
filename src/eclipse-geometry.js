@@ -2,7 +2,7 @@
 // Internal times are TT days relative to J2000.
 import { apparentBodyPosition } from './sun-moon-apparent.js';
 import { AU_KM } from './sun-moon-ephemeris.js';
-export const D = Math.PI / 180, RE = 6378.137, RM = .2725076 * RE, RS = 695700, B = 1 - 1 / 298.257223563;
+export const D = Math.PI / 180, RE = 6378.137, RM = 1737.4, RS = 695700, B = 1 - 1 / 298.257223563;
 export const dot = (a, b) => a.reduce((s, x, i) => s + x * b[i], 0);
 export const scale = (a, s) => a.map(x => x * s);
 export const sub = (a, b) => a.map((x, i) => x - b[i]);
@@ -172,22 +172,23 @@ export function solveSolar(k, { moonRadius = RM, sunRadius = RS, filter = true, 
     contacts.centralBegin = directContact(central, t, -1);
     contacts.centralEnd = directContact(central, t, 1);
     const signs = [];
-    for (const time of [t, contacts.centralBegin + 10 / 86400, contacts.centralEnd - 10 / 86400]) {
+    for (const time of [t, contacts.centralBegin, contacts.centralEnd]) {
       const g = at(time), hit = axisIntersection(g);
-      if (!hit.point)
+      if (time === t && !hit.point)
         continue;
-      // Axis distance from Moon to visible Earth surface, in Earth radii.
-      const depth = hit.point[2];
+      // At a bracketed contact use the tangent point even if the midpoint
+      // lies just outside Earth (Taiyin's limiting-axis classification).
+      const depth = time === t ? hit.point[2] : 2 - 2 * hit.vertex;
       signs.push(g.l2 + (moonRadius / RE - g.l2) / g.z * depth);
       if (time === t) {
         const observer = add(add(scale(g.xh, -hit.point[0] * RE), scale(g.yh, hit.point[1] * RE)), scale(g.axis, -depth * RE));
         magnitude = Math.asin(moonRadius / norm(sub(g.moon, observer))) / Math.asin(sunRadius / norm(sub(g.sun, observer)));
       }
     }
-    if (signs.some(x => x > 0) && signs.some(x => x < 0))
+    if (signs.some(x => x >= 0) && signs.some(x => x < 0))
       kind = 'hybrid';
     else if (signs.length)
-      kind = signs[0] > 0 ? 'total' : 'annular';
+      kind = signs[0] >= 0 ? 'total' : 'annular';
   }
   return { kind, maximum: t, conjunction: seedTime, contacts, magnitude, counts: provider.counts, provider, at };
 }

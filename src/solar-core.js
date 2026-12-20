@@ -1,10 +1,10 @@
 import {
   ARCSEC_TO_RAD,
-  J2000,
   iau2000bNutation,
   meanEclipticOfDateMatrixState,
 } from './coordinates.js';
 import { earthState } from './sun-moon-ephemeris.js';
+import { earthRotationAngle, meanEquationOfOrigins, apparentEquationOfOrigins } from './earth-orientation.js';
 
 const TWO_PI = 2 * Math.PI;
 
@@ -22,20 +22,11 @@ function transform(matrix, vector) {
 }
 
 export function greenwichMeanSiderealTimeRadians(jdUT1, jdTT) {
-  const era = TWO_PI * (0.7790572732640 + 1.00273781191135448 * (jdUT1 - J2000));
-  const t = (jdTT - J2000) / 36525;
-  const gmstMinusEraArcsec = 0.014506
-    + 4612.156534 * t
-    + 1.3915817 * t ** 2
-    - 0.00000044 * t ** 3
-    - 0.000029956 * t ** 4
-    - 0.0000000368 * t ** 5;
-  return normalizeRadians(era + gmstMinusEraArcsec * ARCSEC_TO_RAD);
+  return normalizeRadians(earthRotationAngle(jdUT1) - meanEquationOfOrigins(jdTT));
 }
 
 export function greenwichApparentSiderealTimeRadians(jdUT1, jdTT, nutation) {
-  return normalizeRadians(greenwichMeanSiderealTimeRadians(jdUT1, jdTT)
-    + nutation.dpsi * Math.cos(nutation.trueObliquity));
+  return normalizeRadians(earthRotationAngle(jdUT1) - apparentEquationOfOrigins(jdTT, nutation));
 }
 
 /** Shared apparent geocentric Sun used by solar time and visibility. */

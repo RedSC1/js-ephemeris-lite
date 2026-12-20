@@ -1,6 +1,6 @@
 // Arithmetic Hijri rules compatible with Shou Xing oba.getHuiLi().
 // Integer cycle arithmetic and reverse conversion; see docs/time-and-calendar.md.
-import { asUt1JulianDay, calendarDateFromJulianDay, julianDay, ZonedTime } from './time.js';
+import { calendarDateFromJulianDay, julianDay, ZonedTime } from './time.js';
 
 const EPOCH_DAY = 1948440; // Civil day number (floor(local JD + 0.5)) of 1 AH.
 const CYCLE_DAYS = 10631;
@@ -59,8 +59,8 @@ export function hijriToSolar(date) {
   civilDay(result); // Both directions have the same civil-year support range.
   return result;
 }
-/** UT1 instant -> arithmetic Hijri using an explicit fixed offset; midnight boundary. */
+/** JulianTime or numeric UT1 instant -> Hijri at an explicit civil-midnight boundary. */
 export function instantToHijri(time, offsetMinutes) {
-  const local = ZonedTime.fromJulianTime(asUt1JulianDay(time), offsetMinutes);
+  const local = ZonedTime.fromJulianTime(time, offsetMinutes);
   return solarToHijri(local);
 }

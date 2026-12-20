@@ -29,29 +29,49 @@ export interface AstroTime {
   readonly deltaTSeconds: number;
 }
 
+export interface JulianTimeJSON extends AstroTime {
+  readonly jdUTC: number;
+}
+
 export function deltaTSeconds(decimalYear: number): number;
 export function julianDay(fields: CalendarInput): number;
 export function calendarDateFromJulianDay(jd: number): CivilDateTime;
 export function decimalYearFromJulianDay(jd: number): number;
 export function deltaTSecondsFromUt1(jdUT1: number): number;
 export function deltaTSecondsFromTt(jdTT: number): number;
+/** Converts TT to estimated UT1 with TT − UT1 = ΔT. */
 export function ttToUt1(jdTT: number, deltaT?: number): number;
+/** Converts UT1 to TT with TT − UT1 = ΔT. */
 export function ut1ToTt(jdUT1: number, deltaT?: number): number;
+/** Returns TAI − UTC in seconds, or null before standardized UTC history begins. */
+export function taiMinusUtcSeconds(jdUTC: number): number | null;
+/** Uses historical TAI-UTC since 1960; earlier dates use the UTC≈UT1 fallback. */
+export function utcToTt(jdUTC: number): number;
+/** Reverses utcToTt; Date cannot represent the leap-second label 23:59:60. */
+export function ttToUtc(jdTT: number): number;
+/** Uses UT1 = UTC + (TAI-UTC) + 32.184s - Delta T; no daily EOP is bundled. */
+export function utcToUt1(jdUTC: number): number;
+/** Reverses utcToUt1 with the same TAI-UTC history and Delta-T model. */
+export function ut1ToUtc(jdUT1: number): number;
 
 export class JulianTime implements AstroTime {
   /** Numeric inputs are UT1 JD; AstroTime inputs restore an existing instant. */
   constructor(time: number | AstroTime);
   readonly jdUT1: number;
   readonly jdTT: number;
+  /** UTC Julian Day; before 1960 this follows the documented UTC≈UT1 fallback. */
+  readonly jdUTC: number;
   readonly deltaTSeconds: number;
   static fromUT1(jdUT1: number): JulianTime;
   static fromTT(jdTT: number): JulianTime;
+  /** Constructs an instant from a civil UTC Julian Day. */
+  static fromUTC(jdUTC: number): JulianTime;
   static fromUnixMilliseconds(unixMilliseconds: number): JulianTime;
   static fromDate(date: Date): JulianTime;
   toUnixMilliseconds(): number;
   toDate(): Date;
   toZonedTime(offsetMinutes: number): ZonedTime;
-  toJSON(): AstroTime;
+  toJSON(): JulianTimeJSON;
 }
 
 export class ZonedTime implements CivilDateTime {
@@ -80,6 +100,16 @@ export const TIME_INFO: Readonly<{
   unixEpochJd: number;
   utcConvention: string;
   civilCalendar: string;
+}>;
+
+export const LEAP_SECOND_INFO: Readonly<{
+  utcHistoryStart: string;
+  leapSecondEraStart: string;
+  latestOffsetStart: string;
+  latestTaiMinusUtcSeconds: number;
+  bulletin: string;
+  tableExpires: string;
+  preUtcFallback: string;
 }>;
 
 export const DELTA_T_INFO: Readonly<{

@@ -1,8 +1,65 @@
 const SECONDS_PER_DAY = 86400;
 const MILLISECONDS_PER_DAY = 86400000;
 const UNIX_EPOCH_JD = 2440587.5;
+const MJD_OFFSET = 2400000.5;
+const TT_MINUS_TAI_SECONDS = 32.184;
+const UTC_HISTORY_START_JD = 2436934.5; // 1960-01-01 00:00 UTC
 const S15_START_YEAR = -720;
 const EARLY_JOIN_START_YEAR = -820;
+
+// TAI-UTC history. Before 1972, UTC used piecewise frequency offsets (the
+// so-called rubber seconds), so the offset changes linearly inside a segment.
+// From 1972 onward it is a step function changed by leap seconds. Columns are
+// [effective MJD, base seconds, reference MJD, drift seconds per UTC day].
+//
+// Sources:
+// - IERS UTC-TAI.history (1961-1971)
+// - IERS Leap_Second.dat, Bulletin C 72 (1972 onward; valid through 2027-06-28)
+// - the 1960 segment follows the historical expression used by IAU SOFA/ERFA
+const TAI_MINUS_UTC_HISTORY = [
+  [36934, 1.4178180, 37300, 0.0012960],
+  [37300, 1.4228180, 37300, 0.0012960],
+  [37512, 1.3728180, 37300, 0.0012960],
+  [37665, 1.8458580, 37665, 0.0011232],
+  [38334, 1.9458580, 37665, 0.0011232],
+  [38395, 3.2401300, 38761, 0.0012960],
+  [38486, 3.3401300, 38761, 0.0012960],
+  [38639, 3.4401300, 38761, 0.0012960],
+  [38761, 3.5401300, 38761, 0.0012960],
+  [38820, 3.6401300, 38761, 0.0012960],
+  [38942, 3.7401300, 38761, 0.0012960],
+  [39004, 3.8401300, 38761, 0.0012960],
+  [39126, 4.3131700, 39126, 0.0025920],
+  [39887, 4.2131700, 39126, 0.0025920],
+  [41317, 10, 41317, 0],
+  [41499, 11, 41499, 0],
+  [41683, 12, 41683, 0],
+  [42048, 13, 42048, 0],
+  [42413, 14, 42413, 0],
+  [42778, 15, 42778, 0],
+  [43144, 16, 43144, 0],
+  [43509, 17, 43509, 0],
+  [43874, 18, 43874, 0],
+  [44239, 19, 44239, 0],
+  [44786, 20, 44786, 0],
+  [45151, 21, 45151, 0],
+  [45516, 22, 45516, 0],
+  [46247, 23, 46247, 0],
+  [47161, 24, 47161, 0],
+  [47892, 25, 47892, 0],
+  [48257, 26, 48257, 0],
+  [48804, 27, 48804, 0],
+  [49169, 28, 49169, 0],
+  [49534, 29, 49534, 0],
+  [50083, 30, 50083, 0],
+  [50630, 31, 50630, 0],
+  [51179, 32, 51179, 0],
+  [53736, 33, 53736, 0],
+  [54832, 34, 54832, 0],
+  [56109, 35, 56109, 0],
+  [57204, 36, 57204, 0],
+  [57754, 37, 57754, 0],
+];
 
 // Stephenson, Morrison & Hohenkerk (2016), stored as
 // [start year, end year, cubic, quadratic, linear, constant].
@@ -46,32 +103,32 @@ const S15_SPLINE = [
   [1950, 1953, -0.277, 0.220, 1.127, 28.932],
 ];
 
-// Annual observed values plus the short IERS forecast through 2027. Since the
-// years are consecutive, storing just the ordinates avoids repeating them.
+// Delta-T at January 1 of each year. Values from 1962 through 2025 are derived
+// from the IERS 20 C04 daily UT1-UTC series and the TAI-UTC history; the final
+// two ordinates are the short IERS forecast used by this model. Older values
+// retain the historical annual series. Since the years are consecutive,
+// storing just the ordinates avoids repeating them.
 const ANNUAL_START_YEAR = 1953;
 const ANNUAL_DELTA_T = [
   30.00, 30.20, 30.41, 30.76, 31.34, 32.03, 32.65, 33.07,
-  33.36, 33.62, 33.96, 34.44, 35.09, 35.95, 36.93, 37.95,
-  38.95, 39.93, 40.95, 42.14, 43.38, 44.48, 45.48, 46.46,
-  47.52, 48.53, 49.59, 50.54, 51.38, 52.17, 52.96, 53.79,
-  54.34, 54.87, 55.32, 55.82, 56.30, 56.86, 57.57, 58.31,
-  59.12, 59.98, 60.79, 61.63, 62.30, 62.97, 63.47, 63.83,
-  64.09, 64.30, 64.47, 64.57, 64.69, 64.85, 65.15, 65.46,
-  65.78, 66.07, 66.32, 66.60, 66.91, 67.28, 67.64, 68.10,
-  68.59, 68.97, 69.22, 69.36, 69.36, 69.29, 69.20, 69.18,
-  69.14, 69.11, 69.10,
+  33.36, 33.9972242, 34.4734688, 35.0306890, 35.7424214,
+  36.5444356, 37.4319848, 38.2951785, 39.2049368, 40.1806283,
+  41.1694978, 42.2294859, 43.3734056, 44.4847004, 45.4761069,
+  46.4581776, 47.5199648, 48.5347002, 49.5855737, 50.5389586,
+  51.3804497, 52.1665149, 52.9565861, 53.7864260, 54.3431277,
+  54.8704206, 55.3221360, 55.8196968, 56.3000556, 56.8552175,
+  57.5653172, 58.3091370, 59.1217993, 59.9844847, 60.7853010,
+  61.6286015, 62.2950800, 62.9658768, 63.4673346, 63.8285276,
+  64.0907744, 64.2998175, 64.4734430, 64.5735821, 64.6876316,
+  64.8452069, 65.1463947, 65.4572632, 65.7768351, 66.0698641,
+  66.3245188, 66.6030411, 66.9069435, 67.2810662, 67.6439282,
+  68.1024878, 68.5927130, 68.9676433, 69.2201567, 69.3611665,
+  69.3593654, 69.2945073, 69.2038475, 69.1752428, 69.1376779,
+  69.11, 69.10,
 ];
-const ANNUAL_END_YEAR = ANNUAL_START_YEAR + ANNUAL_DELTA_T.length - 1;
-const FUTURE_FORMULA_START_YEAR = ANNUAL_END_YEAR + 1;
-
-// Precomputed once from the documented formula. Keep runtime evaluation to the
-// two year-dependent trigonometric terms; do not rely on engine constant folding.
-const DELTA_T_W15 = 0.41887902047863906; // 2π / 15
-const DELTA_T_W18 = 0.33756972584642919; // 2π / 18.613
-const DELTA_T_PHASE18 = 2013.91314;
-const DELTA_T_FUTURE_OFFSET = -293.95181375822420;
-const DELTA_T_COSINE_RATE = 1.4610000000591095; // 348.7880578 × W15 / 100
-const DELTA_T_NODAL_RATE = 0.19793400875005376; // 0.58635 × W18
+const ANNUAL_END_YEAR = 2026;
+const FUTURE_START_YEAR = 2027.978082191781;
+const FUTURE_END_YEAR = 2800;
 
 function longTermDeltaT(year) {
   const u = (year - 1820) / 100;
@@ -82,25 +139,9 @@ function longTermDeltaTRate(year) {
   return 64 * (year - 1820) / 10000;
 }
 
-// Experimental modern/future model: the Stephenson-Morrison-Hohenkerk
-// long-term baseline, a 15-year cosine term, and an 18.613-year nodal-period
-// correction anchored to zero in 2015.
 function futureDeltaT(year) {
-  const t = (year - 1825) / 100;
-  // Offset combines the 2015 anchor and all other invariant terms:
-  // 67.643909 - 32.50725×1.9² - 348.7880578×cos(W15×1.9)
-  // - 0.58635×sin(W18×(2015-2013.91314)).
-  return DELTA_T_FUTURE_OFFSET
-    + 32.50725 * t * t
-    + 348.7880578 * Math.cos(DELTA_T_W15 * t)
-    + 0.58635 * Math.sin(DELTA_T_W18 * (year - DELTA_T_PHASE18));
-}
-
-function futureDeltaTRate(year) {
-  const t = (year - 1825) / 100;
-  return 0.650145 * t
-    - DELTA_T_COSINE_RATE * Math.sin(DELTA_T_W15 * t)
-    + DELTA_T_NODAL_RATE * Math.cos(DELTA_T_W18 * (year - DELTA_T_PHASE18));
+  const u = (year - 1825) / 100;
+  return -320 + 32.5 * u * u;
 }
 
 function evaluateS15(year) {
@@ -125,10 +166,16 @@ function evaluateS15Rate(year) {
   return (3 * a3 + 2 * a2 + a1) / (x1 - x0);
 }
 
-// The original C++ model hard-switches at -720, where the long-term
-// parabola and S15 differ by 253.272 seconds. Bridge only the preceding
-// century and match both endpoint slopes, leaving both source models intact
-// outside the join interval.
+// Historical DE441 tidal convention, as in Taiyin 1.4.0. The historical
+// spline and long-term parabola have distinct source accelerations.
+function tidalCorrection(year, baseline) {
+  return -0.91072 * (-25.936 - baseline) * ((year - 1955.5) / 100) ** 2;
+}
+function tidalCorrectionRate(year, baseline) {
+  return -0.91072 * (-25.936 - baseline) * 2 * (year - 1955.5) / 10000;
+}
+
+// Bridge the two corrected historical models with matching endpoint slopes.
 function earlyJoinDeltaT(year) {
   const x0 = EARLY_JOIN_START_YEAR;
   const x1 = S15_START_YEAR;
@@ -136,14 +183,28 @@ function earlyJoinDeltaT(year) {
   const x = (year - x0) / span;
   const x2 = x * x;
   const x3 = x2 * x;
-  const p0 = longTermDeltaT(x0);
-  const p1 = evaluateS15(x1);
-  const m0 = longTermDeltaTRate(x0) * span;
-  const m1 = evaluateS15Rate(x1) * span;
+  const p0 = longTermDeltaT(x0) + tidalCorrection(x0, -26);
+  const p1 = evaluateS15(x1) + tidalCorrection(x1, -25.82);
+  const m0 = (longTermDeltaTRate(x0) + tidalCorrectionRate(x0, -26)) * span;
+  const m1 = (evaluateS15Rate(x1) + tidalCorrectionRate(x1, -25.82)) * span;
   return (2 * x3 - 3 * x2 + 1) * p0
     + (x3 - 2 * x2 + x) * m0
     + (-2 * x3 + 3 * x2) * p1
     + (x3 - x2) * m1;
+}
+
+// Preserve the measured 1953 ordinate and the annual right tangent.
+function historicalDeltaT(year) {
+  const [start, end, a3, a2, a1, a0] = S15_SPLINE.at(-2);
+  if (year < end) return evaluateS15(year) + tidalCorrection(year, -25.82);
+  const span = ANNUAL_START_YEAR - end, x = (year - end) / span;
+  const x2 = x * x, x3 = x2 * x;
+  const p0 = a3 + a2 + a1 + a0 + tidalCorrection(end, -25.82);
+  const p1 = ANNUAL_DELTA_T[0];
+  const m0 = ((3 * a3 + 2 * a2 + a1) / (end - start) + tidalCorrectionRate(end, -25.82)) * span;
+  const m1 = (ANNUAL_DELTA_T[1] - p1) * span;
+  return (2 * x3 - 3 * x2 + 1) * p0 + (x3 - 2 * x2 + x) * m0
+    + (-2 * x3 + 3 * x2) * p1 + (x3 - x2) * m1;
 }
 
 // Catmull-Rom represented as cubic Hermite interpolation. At either end of
@@ -175,39 +236,49 @@ function interpolateAnnualDeltaT(year) {
     + (x3 - x2) * m2;
 }
 
-// Preserve the final IERS forecast ordinate at 2027, then join it to the
-// experimental future formula over one year with matching endpoint slopes.
-function futureJoinDeltaT(year) {
-  const x0 = ANNUAL_END_YEAR;
-  const x1 = FUTURE_FORMULA_START_YEAR;
-  const span = x1 - x0;
-  const x = (year - x0) / span;
+function futureHermite(x, p0, p1, m0, m1) {
   const x2 = x * x;
   const x3 = x2 * x;
-  const p0 = ANNUAL_DELTA_T.at(-1);
-  const p1 = futureDeltaT(x1);
-  const m0 = (ANNUAL_DELTA_T.at(-1) - ANNUAL_DELTA_T.at(-2)) * span;
-  const m1 = futureDeltaTRate(x1) * span;
   return (2 * x3 - 3 * x2 + 1) * p0
     + (x3 - 2 * x2 + x) * m0
     + (-2 * x3 + 3 * x2) * p1
     + (x3 - x2) * m1;
 }
 
+// IERS Bulletin A, 2026-12-17, and Skyfield-style long-term cubic bridge.
+// Pre-2026 annual interpolation and historical tidal correction are unchanged.
+function futureJoinDeltaT(year) {
+  const p0 = 69.11, p1 = 69.3090088, p2 = 69.502062;
+  const m0 = (69.10 - 69.1376779) / 2;
+  const m1 = (p2 - p0) / (FUTURE_START_YEAR - 2026);
+  const m2 = 0.20390351342465754;
+  if (year >= FUTURE_START_YEAR) {
+    const span = FUTURE_END_YEAR - FUTURE_START_YEAR;
+    return futureHermite((year - FUTURE_START_YEAR) / span, p2,
+      futureDeltaT(FUTURE_END_YEAR), m2 * span,
+      65 * (FUTURE_END_YEAR - 1825) / 10000 * span);
+  }
+  if (year >= 2027) {
+    const span = FUTURE_START_YEAR - 2027;
+    return futureHermite((year - 2027) / span, p1, p2, m1 * span, m2 * span);
+  }
+  return futureHermite(year - 2026, p0, p1, m0, m1);
+}
+
 /** Estimated TT - UT1 in seconds for a decimal calendar year. */
 export function deltaTSeconds(decimalYear) {
   if (!Number.isFinite(decimalYear)) return decimalYear;
   if (decimalYear >= S15_START_YEAR && decimalYear < ANNUAL_START_YEAR) {
-    return evaluateS15(decimalYear);
+    return historicalDeltaT(decimalYear);
   }
   if (decimalYear >= ANNUAL_START_YEAR && decimalYear < ANNUAL_END_YEAR) {
     return interpolateAnnualDeltaT(decimalYear);
   }
   if (decimalYear < EARLY_JOIN_START_YEAR) {
-    return longTermDeltaT(decimalYear);
+    return longTermDeltaT(decimalYear) + tidalCorrection(decimalYear, -26);
   }
   if (decimalYear < S15_START_YEAR) return earlyJoinDeltaT(decimalYear);
-  if (decimalYear < FUTURE_FORMULA_START_YEAR) return futureJoinDeltaT(decimalYear);
+  if (decimalYear < FUTURE_END_YEAR) return futureJoinDeltaT(decimalYear);
   return futureDeltaT(decimalYear);
 }
 
@@ -302,18 +373,87 @@ export function deltaTSecondsFromTt(jdTT) {
   return deltaT;
 }
 
+/** Convert TT to estimated UT1 with TT - UT1 = Delta T. */
 export function ttToUt1(jdTT, deltaT = deltaTSecondsFromTt(jdTT)) {
   return jdTT - deltaT / SECONDS_PER_DAY;
 }
 
+/** Convert UT1 to TT with TT - UT1 = Delta T. */
 export function ut1ToTt(jdUT1, deltaT = deltaTSecondsFromUt1(jdUT1)) {
   return jdUT1 + deltaT / SECONDS_PER_DAY;
 }
 
+/** TAI - UTC in seconds, or null before the UTC history begins in 1960. */
+export function taiMinusUtcSeconds(jdUTC) {
+  if (!Number.isFinite(jdUTC)) throw new TypeError('jdUTC must be finite');
+  if (jdUTC < UTC_HISTORY_START_JD) return null;
+  const mjd = jdUTC - MJD_OFFSET;
+  for (let index = TAI_MINUS_UTC_HISTORY.length - 1; index >= 0; index -= 1) {
+    const [effectiveMjd, baseSeconds, referenceMjd, driftPerDay] = TAI_MINUS_UTC_HISTORY[index];
+    if (mjd >= effectiveMjd) {
+      return baseSeconds + (mjd - referenceMjd) * driftPerDay;
+    }
+  }
+  return null;
+}
+
 /**
- * Minimal astronomical instant for the lite runtime.
- * UTC labels from JavaScript Date are intentionally treated as UT1; TT is
- * derived with the bundled Delta-T model.
+ * Convert a civil UTC Julian Day to TT.
+ *
+ * Since 1960 this applies the bundled historical TAI-UTC value:
+ *   TT = UTC + (TAI - UTC) + 32.184 s
+ * The 1960-1971 value includes the former linear UTC frequency adjustments;
+ * from 1972 onward it is the leap-second step value. Before standardized UTC
+ * history is available, the library keeps its long-range UTC≈UT1 convention.
+ */
+export function utcToTt(jdUTC) {
+  const taiMinusUtc = taiMinusUtcSeconds(jdUTC);
+  if (taiMinusUtc === null) return ut1ToTt(jdUTC);
+  return jdUTC + (taiMinusUtc + TT_MINUS_TAI_SECONDS) / SECONDS_PER_DAY;
+}
+
+/**
+ * Convert TT to civil UTC by reversing utcToTt(). The short iteration only
+ * selects the correct TAI-UTC segment around a step boundary; JavaScript Date
+ * itself cannot represent the special 23:59:60 label of a positive leap second.
+ */
+export function ttToUtc(jdTT) {
+  if (!Number.isFinite(jdTT)) throw new TypeError('jdTT must be finite');
+  const historicalUt1 = ttToUt1(jdTT);
+  if (historicalUt1 < UTC_HISTORY_START_JD) return historicalUt1;
+  let jdUTC = jdTT - (TAI_MINUS_UTC_HISTORY.at(-1)[1] + TT_MINUS_TAI_SECONDS)
+    / SECONDS_PER_DAY;
+  for (let iteration = 0; iteration < 3; iteration += 1) {
+    const taiMinusUtc = taiMinusUtcSeconds(jdUTC);
+    if (taiMinusUtc === null) return historicalUt1;
+    jdUTC = jdTT - (taiMinusUtc + TT_MINUS_TAI_SECONDS) / SECONDS_PER_DAY;
+  }
+  return jdUTC;
+}
+
+/**
+ * Convert UTC to estimated UT1:
+ *   UT1 = UTC + (TAI - UTC) + 32.184 s - Delta T
+ *
+ * Delta T is supplied by this package's historical/future model. No daily EOP
+ * or finals2000A data are bundled, so this is not a sub-millisecond DUT1 service.
+ */
+export function utcToUt1(jdUTC) {
+  if (!Number.isFinite(jdUTC)) throw new TypeError('jdUTC must be finite');
+  if (jdUTC < UTC_HISTORY_START_JD) return jdUTC;
+  return ttToUt1(utcToTt(jdUTC));
+}
+
+/** Reverse utcToUt1() using the bundled Delta-T and TAI-UTC histories. */
+export function ut1ToUtc(jdUT1) {
+  if (!Number.isFinite(jdUT1)) throw new TypeError('jdUT1 must be finite');
+  if (jdUT1 < UTC_HISTORY_START_JD) return jdUT1;
+  return ttToUtc(ut1ToTt(jdUT1));
+}
+
+/**
+ * Minimal astronomical instant for the lite runtime. Civil UTC is converted
+ * through the bundled TAI-UTC history; UT1 is estimated with Delta T.
  */
 export class JulianTime {
   constructor(value) {
@@ -335,6 +475,7 @@ export class JulianTime {
       this.jdUT1 = jdUT1;
       this.deltaTSeconds = deltaTSeconds;
     }
+    this.jdUTC = ttToUtc(this.jdTT);
     Object.freeze(this);
   }
 
@@ -349,9 +490,17 @@ export class JulianTime {
     return new JulianTime({ jdTT, jdUT1: ttToUt1(jdTT, deltaTSeconds), deltaTSeconds });
   }
 
+  static fromUTC(jdUTC) {
+    if (!Number.isFinite(jdUTC)) throw new TypeError('jdUTC must be finite');
+    if (jdUTC < UTC_HISTORY_START_JD) return new JulianTime(jdUTC);
+    const jdTT = utcToTt(jdUTC);
+    const deltaTSeconds = deltaTSecondsFromTt(jdTT);
+    return new JulianTime({ jdTT, jdUT1: ttToUt1(jdTT, deltaTSeconds), deltaTSeconds });
+  }
+
   static fromUnixMilliseconds(unixMilliseconds) {
     if (!Number.isFinite(unixMilliseconds)) throw new TypeError('Unix milliseconds must be finite');
-    return new JulianTime(UNIX_EPOCH_JD + unixMilliseconds / MILLISECONDS_PER_DAY);
+    return JulianTime.fromUTC(UNIX_EPOCH_JD + unixMilliseconds / MILLISECONDS_PER_DAY);
   }
 
   /** Convert through Date.getTime(); no calendar-field reconstruction is used. */
@@ -363,7 +512,7 @@ export class JulianTime {
   }
 
   toUnixMilliseconds() {
-    return (this.jdUT1 - UNIX_EPOCH_JD) * MILLISECONDS_PER_DAY;
+    return (this.jdUTC - UNIX_EPOCH_JD) * MILLISECONDS_PER_DAY;
   }
 
   toDate() {
@@ -380,6 +529,7 @@ export class JulianTime {
     return {
       jdUT1: this.jdUT1,
       jdTT: this.jdTT,
+      jdUTC: this.jdUTC,
       deltaTSeconds: this.deltaTSeconds,
     };
   }
@@ -424,8 +574,10 @@ export class ZonedTime {
 
   static fromJulianTime(time, offsetMinutes) {
     validateOffsetMinutes(offsetMinutes);
-    const jdUT1 = asUt1JulianDay(time);
-    const fields = calendarDateFromJulianDay(jdUT1 + offsetMinutes / 1440);
+    const jdUTC = time instanceof JulianTime
+      ? time.jdUTC
+      : JulianTime.fromUT1(asUt1JulianDay(time)).jdUTC;
+    const fields = calendarDateFromJulianDay(jdUTC + offsetMinutes / 1440);
     return new ZonedTime({ ...fields, offsetMinutes });
   }
 
@@ -436,7 +588,7 @@ export class ZonedTime {
 
   toJulianTime() {
     const localJd = julianDay(this);
-    return new JulianTime(localJd - this.offsetMinutes / 1440);
+    return JulianTime.fromUTC(localJd - this.offsetMinutes / 1440);
   }
 
   /** Display the same physical instant with another fixed UTC offset. */
@@ -475,8 +627,18 @@ export function asUt1JulianDay(value) {
 
 export const TIME_INFO = Object.freeze({
   unixEpochJd: UNIX_EPOCH_JD,
-  utcConvention: 'UTC is treated as UT1 in the lite runtime',
+  utcConvention: 'TAI-UTC history from 1960; earlier civil times use UTC≈UT1',
   civilCalendar: 'hybrid Julian/Gregorian, switch at 1582-10-15',
+});
+
+export const LEAP_SECOND_INFO = Object.freeze({
+  utcHistoryStart: '1960-01-01',
+  leapSecondEraStart: '1972-01-01',
+  latestOffsetStart: '2017-01-01',
+  latestTaiMinusUtcSeconds: 37,
+  bulletin: 'IERS Bulletin C 72',
+  tableExpires: '2027-06-28',
+  preUtcFallback: 'UTC≈UT1',
 });
 
 export const DELTA_T_INFO = Object.freeze({
@@ -485,7 +647,7 @@ export const DELTA_T_INFO = Object.freeze({
   earlyJoin: 'cubic Hermite, value and first derivative continuous',
   annualStartYear: ANNUAL_START_YEAR,
   annualEndYear: ANNUAL_END_YEAR,
-  futureFormulaStartYear: FUTURE_FORMULA_START_YEAR,
-  futureModel: 'SMH long-term baseline + 15-year cosine + 18.613-year nodal correction',
+  futureFormulaStartYear: FUTURE_END_YEAR,
+  futureModel: 'Skyfield-style cubic bridge to SMH 2016 long-term parabola',
   annualInterpolation: 'Catmull-Rom cubic Hermite',
 });

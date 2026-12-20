@@ -3,6 +3,7 @@ import { apparentBodyPosition, greenwichSiderealTime, validateSkyBody } from './
 import { BODY_DISC_RADIUS_KM } from './phenomena.js';
 import { hybridAtmosphericRefraction } from './solar-visibility.js';
 import { searchCrossings } from './event-search.js';
+import { tryDailyMoonCrossings } from './moon-rise-brackets.js';
 import { JulianTime, ut1ToTt } from './time.js';
 import { DEG, RAD, clamp, finite, normDeg, signedDeg, spherical, sub } from './sky-math.js';
 
@@ -55,33 +56,7 @@ export function bodyHorizontalPosition(body, jdUT1, rawObserver, options = {}) {
   };
 }
 
-/** Exact input interval is [dayStartUT1,dayStartUT1+1), not an implicit
- * timezone or longitude-derived day. Returns all crossings in that interval. */
-export function bodyRiseSetForDay(body, dayStartUT1, observer, options = {}) {
-  validateSkyBody(body); finite(dayStartUT1, 'dayStartUT1');
-  const atmosphere = observerSettings(observer);
-  const end = dayStartUT1 + 1;
-  const horizon = options.horizonDegrees ?? 0;
-  finite(horizon, 'horizonDegrees');
-  if (Math.abs(horizon) > 90) throw new RangeError('horizonDegrees must be within ±90');
-  const limb = options.limb ?? 'upper';
-  if (!['upper', 'center', 'lower'].includes(limb)) throw new RangeError('invalid limb');
-  const limbSign = limb === 'upper' ? 1 : limb === 'lower' ? -1 : 0;
-  const cache = new Map();
-  const at = t => {
-    if (!cache.has(t)) cache.set(t, bodyHorizontalPosition(body, t, observer, options));
-    return cache.get(t);
-  };
-  const altitude = t => {
-    const p = at(t);
-    const radius = Math.asin(clamp(BODY_DISC_RADIUS_KM[body] / AU_KM / p.distanceAu)) * RAD;
-    // The ray at the selected limb has its own refraction, especially near
-    // the horizon; refracting the centre first shifts solar/lunar events.
-    const geometricLimb = p.geometricAltitudeDeg + limbSign * radius;
-    const refraction = options.refraction === false ? 0
-      : hybridAtmosphericRefraction(geometricLimb * DEG, atmosphere) * RAD;
-    return geometricLimb + refraction - horizon;
-  };
+function ordinaryDailyCrossings(dayStartUT1, altitude) {
   // Add refined local extrema to the scan grid. This catches two crossings
   // near a grazing rise/set that can both fit between ordinary samples.
   const samples = Array.from({ length: 145 }, (_, i) => ({ time: dayStartUT1 + i / 144, value: 0 }));
@@ -111,11 +86,46 @@ export function bodyRiseSetForDay(body, dayStartUT1, observer, options = {}) {
       if (!list.length || root.time - list.at(-1) > 1e-7) list.push(root.time);
     }
   }
-  const transits = searchCrossings(t => Math.sin(at(t).hourAngleDeg * DEG), dayStartUT1, end, { stepDays: 1 / 24 });
   const min = Math.min(...grid.map(p => p.value)), max = Math.max(...grid.map(p => p.value));
   const altitudeState = rises.length || sets.length ? 'crosses'
     : extrema.some(p => Math.abs(p.value) < 1e-5) ? 'tangent'
     : min > 0 ? 'always-above' : max < 0 ? 'always-below' : 'not-found';
+  return { rises, sets, altitudeState };
+}
+
+/** Exact input interval is [dayStartUT1,dayStartUT1+1), not an implicit
+ * timezone or longitude-derived day. Returns all crossings in that interval. */
+export function bodyRiseSetForDay(body, dayStartUT1, observer, options = {}) {
+  validateSkyBody(body); finite(dayStartUT1, 'dayStartUT1');
+  const atmosphere = observerSettings(observer);
+  const end = dayStartUT1 + 1;
+  const horizon = options.horizonDegrees ?? 0;
+  finite(horizon, 'horizonDegrees');
+  if (Math.abs(horizon) > 90) throw new RangeError('horizonDegrees must be within ±90');
+  const limb = options.limb ?? 'upper';
+  if (!['upper', 'center', 'lower'].includes(limb)) throw new RangeError('invalid limb');
+  const limbSign = limb === 'upper' ? 1 : limb === 'lower' ? -1 : 0;
+  const cache = new Map();
+  const at = t => {
+    if (!cache.has(t)) cache.set(t, bodyHorizontalPosition(body, t, observer, options));
+    return cache.get(t);
+  };
+  const angularRadius = p => Math.asin(clamp(BODY_DISC_RADIUS_KM[body] / AU_KM / p.distanceAu));
+  const altitude = t => {
+    const p = at(t);
+    const radius = angularRadius(p) * RAD;
+    // The ray at the selected limb has its own refraction, especially near
+    // the horizon; refracting the centre first shifts solar/lunar events.
+    const geometricLimb = p.geometricAltitudeDeg + limbSign * radius;
+    const refraction = options.refraction === false ? 0
+      : hybridAtmosphericRefraction(geometricLimb * DEG, atmosphere) * RAD;
+    return geometricLimb + refraction - horizon;
+  };
+  const predicted = body === 'moon' ? tryDailyMoonCrossings(dayStartUT1, horizon,
+    limbSign, atmosphere, options.refraction !== false, at, altitude, angularRadius,
+    hybridAtmosphericRefraction, searchCrossings) : null;
+  const { rises, sets, altitudeState } = predicted ?? ordinaryDailyCrossings(dayStartUT1, altitude);
+  const transits = searchCrossings(t => Math.sin(at(t).hourAngleDeg * DEG), dayStartUT1, end, { stepDays: 1 / 24 });
   return {
     body, dayStartUT1, dayEndUT1: end, altitudeState,
     rises: rises.map(t => JulianTime.fromUT1(t)), sets: sets.map(t => JulianTime.fromUT1(t)),

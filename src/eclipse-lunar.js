@@ -11,11 +11,46 @@ function geometry(pair) {
 const radius = (g, b) => b === 0 ? g.Er + RM : b === 1 ? g.er + RM : g.er - RM;
 const f = (g, b) => dot(g.q, g.q) - radius(g, b) ** 2;
 const evalPoly = (c, t) => { const x = t / .25; return c[0] + x * (c[1] + x * (c[2] + x * c[3])); };
+
+// Taiyin 1.4.0 lunar apparent-vector track: nine first-kind Chebyshev
+// nodes across ±12 hours of the existing Meeus/physical full-moon seed.
+// Only the pair evaluator changes; the greatest-eclipse and contact solvers
+// below remain unchanged. Outside the fitted interval use the exact pair.
+const TRACK_NODES = 9, TRACK_HALF_DAYS = .5;
+const trackAngles = Array.from({ length: TRACK_NODES }, (_, k) => Math.PI * (k + .5) / TRACK_NODES);
+const trackNodes = trackAngles.map(Math.cos);
+const trackWeights = trackAngles.map((_, order) => trackAngles.map(angle =>
+  (order === 0 ? 1 : 2) / TRACK_NODES * Math.cos(order * angle)));
+
+function lunarTrackProvider(center) {
+  const exact = pairProvider();
+  const samples = trackNodes.map(x => exact.evaluate(center + TRACK_HALF_DAYS * x));
+  const coefficients = Array.from({ length: 2 }, (_, body) => Array.from({ length: 3 }, (_, axis) =>
+    trackWeights.map(weights => samples.reduce((sum, sample, k) => sum + sample[body][axis] * weights[k], 0))));
+  return {
+    counts: exact.counts,
+    evaluate(t) {
+      const x = (t - center) / TRACK_HALF_DAYS;
+      if (Math.abs(x) > 1) return exact.evaluate(t);
+      return coefficients.map(body => body.map(c => {
+        let u = 0, v = 0;
+        for (let k = TRACK_NODES - 1; k > 0; k--) {
+          const w = 2 * x * u - v + c[k];
+          v = u; u = w;
+        }
+        return x * u - v + c[0];
+      }));
+    },
+  };
+}
+
 export function solveLunar(k, { directContacts = false } = {}) {
   if (!passes(k, true))
     return null;
   let t = Math.abs(k) <= 2500 ? seed(k, true) : lunarPhaseTimeAccurate((k + .5) * 2 * Math.PI) - 2451545;
-  const provider = pairProvider(), at = t => geometry(provider.evaluate(t)), h = 60 / 86400;
+  // The existing direct-contact diagnostic continues to evaluate exact
+  // positions for the full solve, independent of the interpolated track.
+  const provider = directContacts ? pairProvider() : lunarTrackProvider(t), at = t => geometry(provider.evaluate(t)), h = 60 / 86400;
   for (let i = 0; i < 4; i++) {
     const a = at(t - h), g = at(t), b = at(t + h), fm = dot(a.q, a.q), fc = dot(g.q, g.q), fp = dot(b.q, b.q), curv = fm - 2 * fc + fp;
     let offset;

@@ -173,7 +173,7 @@ export function iau2000bNutationState(jdTT, termCount = IAU2000B_TERMS.length) {
   }
   const dpsi = (-0.000135 + dp * 1e-7) * ARCSEC_TO_RAD;
   const deps = (0.000388 + de * 1e-7) * ARCSEC_TO_RAD;
-  const obliquity = meanObliquityIau2006State(jdTT);
+  const obliquity = vondrakFrameState(jdTT).obliquity;
   const dpsiRate = dpRate * 1e-7 * ARCSEC_TO_RAD;
   const depsRate = deRate * 1e-7 * ARCSEC_TO_RAD;
   return {
@@ -194,6 +194,11 @@ export function vondrak2011PrecessionMatrix(jdTT) {
 
 /** Vondrak 2011 precession matrix and analytic matrix rate per TT day. */
 export function vondrak2011PrecessionMatrixState(jdTT) {
+  const { matrix, rate } = vondrakFrameState(jdTT);
+  return { matrix, rate };
+}
+
+function vondrakFrameState(jdTT) {
   const t = (jdTT - J2000) / DAYS_PER_CENTURY;
   let p = 0, q = 0, pRate = 0, qRate = 0;
   for (const [period, c0, c1, s0, s1] of ECLIPTIC_PERIODIC) {
@@ -238,6 +243,9 @@ export function vondrak2011PrecessionMatrixState(jdTT) {
   const equatorZRate = equatorZ === 0 ? 0 : -(x * xRate + y * yRate) / equatorZ;
   const equatorPole = [x, y, equatorZ];
   const equatorPoleRate = [xRate, yRate, equatorZRate];
+  const poleDot = equatorPole.reduce((s, v, i) => s + v * eclipticPole[i], 0);
+  const dotRate = equatorPole.reduce((s, v, i) => s + v * eclipticPoleRate[i] + equatorPoleRate[i] * eclipticPole[i], 0);
+  const eps = Math.acos(Math.max(-1, Math.min(1, poleDot)));
   const equinoxCross = crossState(equatorPole, equatorPoleRate, eclipticPole, eclipticPoleRate);
   const equinoxXState = normalizeState(equinoxCross.value, equinoxCross.rate);
   const equinoxYState = crossState(equatorPole, equatorPoleRate, equinoxXState.value, equinoxXState.rate);
@@ -248,6 +256,7 @@ export function vondrak2011PrecessionMatrixState(jdTT) {
   return {
     matrix: multiply([equinoxXState.value, equinoxYState.value, equatorPole], frameBias),
     rate: multiply([equinoxXState.rate, equinoxYState.rate, equatorPoleRate], frameBias),
+    obliquity: { value: eps, rate: -dotRate / Math.sin(eps) },
   };
 }
 
@@ -267,8 +276,8 @@ export function icrfEquatorialToJ2000Ecliptic(vector) {
 
 /** J2000 mean ecliptic vector -> mean ecliptic/equinox of date. */
 export function meanEclipticOfDateMatrixState(jdTT) {
-  const precession = vondrak2011PrecessionMatrixState(jdTT);
-  const obliquity = meanObliquityIau2006State(jdTT);
+  const precession = vondrakFrameState(jdTT);
+  const obliquity = precession.obliquity;
   const rx = rotationX(obliquity.value);
   const rxRate = rotationXRate(obliquity.value, obliquity.rate);
   const fixedInverse = transpose(J2000_ECLIPTIC_STATE);
@@ -308,7 +317,8 @@ export function meanEclipticOfDateMatrix(jdTT) {
   const equinox = cross(pole, ecliptic), length = Math.hypot(...equinox);
   const unit = equinox.map(value => value / length);
   const precession = multiply([unit, cross(pole, unit), pole], VALUE_FRAME_BIAS);
-  return multiply(multiply(rotationX(meanObliquityIau2006(jdTT)), precession), J2000_ECLIPTIC_INVERSE);
+  const eps = Math.acos(Math.max(-1, Math.min(1, pole.reduce((s, v, i) => s + v * ecliptic[i], 0))));
+  return multiply(multiply(rotationX(eps), precession), J2000_ECLIPTIC_INVERSE);
 }
 
 /** IAU 2000B longitude only; no obliquity or angular derivatives. */

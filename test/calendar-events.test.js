@@ -33,12 +33,12 @@ function unwrappedEventAngle(target, jd, lunar = false) {
   return target + 2 * Math.PI * Math.round((mean - target) / (2 * Math.PI));
 }
 
-test('event results contain only TT, UT1 and delta T in every accuracy mode', () => {
+test('event results expose TT, UT1, UTC and delta T in every accuracy mode', () => {
   for (const accuracy of ['fast', 'mid', 'accurate']) {
     for (const year of [1600, 2026, 6000]) for (const lunar of [false, true]) {
       const jd = J2000 + (year - 2000) * 365.25;
       const result = (lunar ? solveLunarPhase : solveSolarLongitude)(Math.PI / 2, jd, { accuracy });
-        assert.deepEqual(Object.keys(result).sort(), ['deltaTSeconds', 'jdTT', 'jdUT1']);
+        assert.deepEqual(Object.keys(result).sort(), ['deltaTSeconds', 'jdTT', 'jdUT1', 'jdUTC']);
         assert.ok(result instanceof JulianTime);
         assert.equal(result.toZonedTime(480).offsetMinutes, 480);
       assert.ok(Object.values(result).every(Number.isFinite));
