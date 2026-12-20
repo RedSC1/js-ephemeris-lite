@@ -17,7 +17,7 @@ Node.js 18 or later is required. Browser projects can use the package through an
 npm install js-ephemeris-lite
 ```
 
-This documentation describes version 1.3.0. For an installed release, refer to the documentation bundled with that version.
+This documentation describes version 1.3.1. For an installed release, refer to the documentation bundled with that version.
 
 ### Sun/Moon and calendar-only applications
 
@@ -214,7 +214,7 @@ The package-specific Bazi and Ziwei directories also include English READMEs and
 
 ## License and attribution
 
-Code is licensed under [MPL-2.0](./LICENSE). Scientific theories, derived data, historical material, and their respective conditions are documented in [Third-Party Notices](./THIRD_PARTY_NOTICES.md). A [Chinese version](./THIRD_PARTY_NOTICES.zh-CN.md) is also available.
+Project-owned code is licensed under [Apache-2.0](./LICENSE). Scientific theories, derived data, historical material, and their respective conditions are documented in [Third-Party Notices](./THIRD_PARTY_NOTICES.md). A [Chinese version](./THIRD_PARTY_NOTICES.zh-CN.md) is also available.
 
 ## Arithmetic Hijri calendar
 

@@ -102,6 +102,6 @@ console.log(traditional.getDay(2026, 3, 16).suitableActivities);
 - [查询、设置、飞星与纯规则接口](./docs/guide.md)
 - [二十四山、山向盘与排龙](./docs/feng-shui.md)
 
-黄历代码采用 [MIT](./LICENSE)，天文依赖采用 MPL-2.0。
+项目原创黄历代码与天文内核采用 [Apache-2.0](./LICENSE)；cnlunar 派生材料保留 MIT 许可，详见第三方声明。
 规则与数据来源见[中文第三方声明](./THIRD_PARTY_NOTICES.zh-CN.md)及
 [英文第三方声明](./THIRD_PARTY_NOTICES.md)。

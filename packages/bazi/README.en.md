@@ -87,5 +87,5 @@ rule reference.
 
 ## License
 
-MPL-2.0. See [LICENSE](./LICENSE) and the
+Apache-2.0. See [LICENSE](./LICENSE) and the
 [Chinese third-party notices](./THIRD_PARTY_NOTICES.zh-CN.md).

@@ -12,7 +12,7 @@ four seasonal starts, as described in the Five Elements chapter of
 
 - Source: <https://github.com/OPN48/cnlunar>.
 - License: <https://github.com/OPN48/cnlunar/blob/master/LICENSE>.
-- Copyright (c) 2025 OPN48; MIT License, reproduced in `LICENSE`.
+- Copyright (c) 2025 OPN48; MIT License, reproduced in `LICENSES/cnlunar-MIT.txt`.
 - Traditional almanac rules and data in this JavaScript package are derived
   from cnlunar; that attribution is retained here.
 
@@ -46,7 +46,7 @@ The Shou Xing distribution describes the program as open source but does not
 provide a conventional SPDX license for the original festival table. This
 notice therefore identifies the retained festival records as third-party
 material and does **not** claim to relicense those records under this package's
-MIT license. The JavaScript classification, compact names, aliases and display
+Apache-2.0 license. The JavaScript classification, compact names, aliases and display
 tiers added by this package are project-maintained adaptations.
 
 Selected modern public and memorial names follow these sources:
@@ -76,5 +76,5 @@ and has no ICU runtime dependency.
 ## js-ephemeris-lite
 
 The astronomical/calendar runtime is a separate dependency licensed under
-MPL-2.0. Its own `LICENSE` and `THIRD_PARTY_NOTICES.md` apply to that dependency;
-this package's MIT license does not relicense the ephemeris or its source data.
+Apache-2.0. Its own `LICENSE` and `THIRD_PARTY_NOTICES.md` apply to that dependency;
+this package's Apache-2.0 license does not relicense the ephemeris or its source data.

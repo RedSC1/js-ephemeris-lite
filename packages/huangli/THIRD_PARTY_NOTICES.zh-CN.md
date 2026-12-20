@@ -1,6 +1,6 @@
 # huangli-lite 第三方来源与许可声明
 
-`huangli-lite` 的项目原创代码采用 MIT License 发布。项目许可证不取代下列
+`huangli-lite` 的项目原创代码采用 Apache-2.0 发布。项目许可证不取代下列
 第三方规则、数据和资料各自可能适用的权利与许可条件。
 
 ## cnlunar：神煞与每日宜忌
@@ -34,7 +34,7 @@
 > 作者：许剑伟，2008年11月于家里。xunmeng04#163.com，13850262218
 
 寿星没有为该节日表提供常规 SPDX 许可证。本声明保留其来源，不主张将寿星
-原始节日记录重新许可为本包的 MIT License。本项目新增或修改的 JavaScript
+原始节日记录重新许可为本包的 Apache-2.0。本项目新增或修改的 JavaScript
 实现、短名、别名和显示策略由本项目维护。
 
 部分现代节日和纪念日名称参考：
@@ -66,9 +66,9 @@
 
 ## js-ephemeris-lite
 
-本包依赖 `js-ephemeris-lite` 提供天文与历法计算。该依赖采用 MPL-2.0，
+本包依赖 `js-ephemeris-lite` 提供天文与历法计算。该依赖采用 Apache-2.0，
 其科学模型和历史资料来源见依赖包自己的 `LICENSE`、
-`THIRD_PARTY_NOTICES.md` 和 `THIRD_PARTY_NOTICES.zh-CN.md`；本包的 MIT
-License 不会将该依赖及其数据重新许可。
+`THIRD_PARTY_NOTICES.md` 和 `THIRD_PARTY_NOTICES.zh-CN.md`；本包的 Apache-2.0
+许可证不会将该依赖及其数据重新许可。
 
 英文说明见 [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)。

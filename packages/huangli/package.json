@@ -1,9 +1,9 @@
 {
   "name": "huangli-lite",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "Chinese almanac for JavaScript with daily Yi/Ji, Shen Sha, festivals, flying stars, feng shui, and Simplified or Traditional Chinese output",
   "type": "module",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "author": "RedSC1",
   "sideEffects": false,
   "main": "./src/index.js",
@@ -31,6 +31,7 @@
     "docs",
     "README.md",
     "LICENSE",
+    "LICENSES",
     "THIRD_PARTY_NOTICES.md",
     "THIRD_PARTY_NOTICES.zh-CN.md"
   ],
@@ -50,7 +51,7 @@
   },
   "homepage": "https://github.com/RedSC1/js-ephemeris-lite/tree/main/packages/huangli#readme",
   "dependencies": {
-    "js-ephemeris-lite": "^1.3.0"
+    "js-ephemeris-lite": "^1.3.1"
   },
   "scripts": {
     "test": "node --test test/*.test.mjs",

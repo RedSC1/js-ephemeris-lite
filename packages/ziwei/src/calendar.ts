@@ -209,8 +209,11 @@ export function resolveZiweiBirth(
 /** Convert chart clock fields back to the physical UT1 instant. */
 export function chartTimeToUt1(v: CivilDateTime, options: ZiweiOptions): number {
   const jd = julianDay(v);
+  if (options.clockMode === ZIWEI_CLOCK_MODE.CIVIL) {
+    return new ZonedTime({ ...v, offsetMinutes: options.utcOffsetMinutes }).toJulianTime().jdUT1;
+  }
   if (options.clockMode === ZIWEI_CLOCK_MODE.TRUE_SOLAR) return localApparentToMeanSolarTime(jd, options.longitudeDeg!) - options.longitudeDeg! / 360;
-  return jd - (options.clockMode === ZIWEI_CLOCK_MODE.MEAN_SOLAR ? options.longitudeDeg! / 360 : options.utcOffsetMinutes / 1440);
+  return jd - options.longitudeDeg! / 360;
 }
 
 /** @deprecated Use chartTimeToUt1. */

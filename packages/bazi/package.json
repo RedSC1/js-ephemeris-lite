@@ -1,9 +1,9 @@
 {
   "name": "bazi-lite",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "BaZi and Four Pillars for JavaScript with Ten Gods, hidden stems, Shen Sha, fortune cycles, solar time, and birth-time reverse lookup",
   "type": "module",
-  "license": "MPL-2.0",
+  "license": "Apache-2.0",
   "author": "RedSC1",
   "keywords": [
     "bazi",
@@ -42,7 +42,7 @@
     "prepack": "npm test"
   },
   "dependencies": {
-    "js-ephemeris-lite": "^1.3.0"
+    "js-ephemeris-lite": "^1.3.1"
   },
   "engines": {
     "node": ">=18"

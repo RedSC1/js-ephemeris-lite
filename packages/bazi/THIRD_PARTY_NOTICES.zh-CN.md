@@ -4,7 +4,7 @@
 由本项目自行编写和维护，未引入独立的第三方八字规则库或数据包。开发期间用于
 回归测试的本项目 C++ 实现与测试夹具同样属于本项目，不是第三方运行时材料。
 
-本包采用 Mozilla Public License 2.0（MPL-2.0），完整条款见 `LICENSE`。
+本包采用 Apache License 2.0（Apache-2.0），完整条款见 `LICENSE`。
 
 ## js-ephemeris-lite
 

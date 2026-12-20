@@ -29,7 +29,23 @@ import {
   makeFlowLayer,
   computeZiweiAnchors,
   reverseLookupZiweiTier1,
+  chartTimeToUt1, stepZiweiFlowHourTarget, stepZiweiFlowDayTarget,
 } from '../dist/index.js';
+
+test('civil chart inversion and flow steps preserve physical UT1 across midnight', () => {
+  for (const offsetMinutes of [480, -300]) {
+    const options = new ZiweiOptions({ gender: 0, clockMode: ZIWEI_CLOCK_MODE.CIVIL, utcOffsetMinutes: offsetMinutes, ratHourMode: RAT_HOUR_MODE.CURRENT_DAY });
+    const clock = { year: 2000, month: 1, day: 1, hour: 23, minute: 0, second: 0 };
+    const physical = v => new ZonedTime({ ...v, offsetMinutes }).toJulianTime().jdUT1;
+    assert.equal(chartTimeToUt1(clock, options), physical(clock));
+    const target = { jdUT1: physical(clock), chartTime: clock, virtualTime: clock };
+    for (const direction of [-1, 1]) {
+      for (const next of [stepZiweiFlowHourTarget(target, options.ratHourMode, direction, options), stepZiweiFlowDayTarget(target, direction, options)]) {
+        assert.equal(next.jdUT1, physical(next.chartTime));
+      }
+    }
+  }
+});
 
 test('C++ natal and flow fixtures cover five levels, all 120 coordinates and both genders', () => {
   const { rows } = JSON.parse(readFileSync(process.env.TAIYIN_ZIWEI_ORACLE_JSON

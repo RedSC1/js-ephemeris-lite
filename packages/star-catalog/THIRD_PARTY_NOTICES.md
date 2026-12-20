@@ -1,5 +1,8 @@
 # Third-Party Notices
 
+The project-owned TSC1 implementation and loader are licensed under Apache-2.0.
+The compiled catalog and its upstream source material retain their respective terms.
+
 The bundled TSC1 v1 catalog is derived from Gaia DR3, ESA Hipparcos, the Yale
 Bright Star Catalogue/BSC5, Stellarium sky-cultures, and project-maintained
 special-direction records. TSC1 preserves per-record source identifiers and

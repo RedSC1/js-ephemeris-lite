@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.1
+
+- Fix civil-clock to UT1 inversion in Ziwei flow stepping and reverse search boundaries.
+- License project-owned code under Apache-2.0; retain all third-party data terms and attribution, including the cnlunar MIT notice and Stellarium CC BY-SA material.
+
 ## 1.3.0
 
 - Synchronize Earth orientation, sidereal time and time-scale conversions with Taiyin. Preserve historical ΔT and adopt the new future prediction.

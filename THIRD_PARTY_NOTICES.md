@@ -1,6 +1,6 @@
 # Third-party notices and scientific references
 
-`js-ephemeris-lite` is distributed under the Mozilla Public License 2.0.
+`js-ephemeris-lite` is distributed under the Apache License 2.0.
 That license applies to the original source-code implementation in this
 repository. It does not replace or supersede rights that may exist in the
 scientific models, published coefficient tables, reference ephemerides, or
@@ -29,7 +29,7 @@ The upstream distribution describes the program as open source, asks that its
 astronomical algorithms and ancient-calendar data not be arbitrarily modified,
 and does not provide a conventional SPDX license for the historical tables.
 The materials listed above remain identified as third-party material and are
-not claimed to be relicensed under MPL-2.0.
+not claimed to be relicensed under Apache-2.0.
 
 ## cnlunar rules used by `huangli-lite`
 
@@ -71,7 +71,7 @@ from the VSOP2013 distribution.
 - VSOP2013 model documentation:
   <https://ftp.imcce.fr/pub/ephem/planets/vsop2013/solution/README.pdf>
 
-MPL-2.0 covers this project's implementation, not a relicensing of the
+Apache-2.0 covers this project's implementation, not a relicensing of the
 underlying published planetary theory or reference ephemerides.
 
 ## TOP2013 Jupiter, Saturn, Uranus and Neptune
@@ -121,7 +121,7 @@ reordered subset selected from the ELP/MPP02 DE405-mode coefficient tables
 The coefficient files used to generate this package did not contain an SPDX
 or other explicit software license. This notice provides attribution and does
 not claim that the original ELP/MPP02 coefficient files are relicensed under
-MPL-2.0.
+Apache-2.0.
 
 ## IAU precession and nutation models
 
@@ -250,7 +250,7 @@ separately in `src/chinese-era.js`; they are not attributed to DDBC.
 The DDBC archive's included `README` and `COPYING` files state CC BY-SA 3.0
 Unported. The February 2012 download page also labels the database CC BY-SA
 2.5 Taiwan. The generated file preserves attribution and does not claim to
-relicense those boundary data under MPL-2.0.
+relicense those boundary data under Apache-2.0.
 
 - DDBC download page: <https://authority.dila.edu.tw/docs/open_content/download.php>
 - CC BY-SA 2.5 Taiwan: <https://creativecommons.org/licenses/by-sa/2.5/tw/>

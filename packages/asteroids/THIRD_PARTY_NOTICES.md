@@ -22,4 +22,4 @@ JPL ephemerides.
 
 The runtime evaluator, fitted representation, boundary-continuity correction,
 API, documentation, and tests are project-generated and distributed under the
-package's MPL-2.0 license.
+package's Apache-2.0 license.

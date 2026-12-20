@@ -1,5 +1,7 @@
 # 第三方来源声明
 
+TSC1 容器与加载器的项目原创实现采用 Apache-2.0；星表及其上游资料保留各自的许可与署名要求。
+
 本包内置的 TSC1 v1 星表由 Gaia DR3、ESA Hipparcos、Yale Bright Star
 Catalogue/BSC5、Stellarium sky-cultures，以及项目维护的特殊方向记录生成。
 TSC1 保留逐条 source id 和天体测量来源标记。星表由上游天体测量数据、项目整理的
