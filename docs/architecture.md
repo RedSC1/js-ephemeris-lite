@@ -178,13 +178,16 @@ TT 时刻。`solveSolarLongitude`、`solveLunarPhase` 和 `solveNewMoon` 接受
 ## 时间模型
 
 事件在 TT 上求解，民用钟表、历法和地平观测使用 UT1。`JulianTime` 同时保存
-`jdTT`、`jdUT1` 与 `deltaTSeconds`；固定时区显示由
-`JulianTime.toZonedTime()` 完成。库采用 `UTC ≈ UT1`，不携带闰秒、TAI 或
-实时 EOP 表。
+`jdTT`、`jdUT1`、`jdUTC` 与 `deltaTSeconds`；固定时区显示由
+`JulianTime.toZonedTime()` 完成。1960～1971 年民用 UTC 使用历史频率调整，
+1972 年起使用 IERS 闰秒表，1960 年以前回退到 `UTC ≈ UT1`。库不携带
+`finals2000A` 等实时或每日 EOP 表。
 
-ΔT 在 1953～2027 年使用观测年表、IERS 短期预测及 Catmull–Rom 插值；
-2027～2028 年以三次 Hermite 保持数值和一阶导数连续，2028 年起使用长期基线、
-15 年余弦项与 18.613 年月交点周期修正组成的实验性未来模型。更早年代使用
+ΔT 在 1953～2026 年使用原年表和 Catmull–Rom 插值，其中 1962～2025 年控制点
+由 IERS 20 C04 每日 UT1−UTC 在各年 1 月 1 日的值换算。2026 年起接合
+2026-12-17 IERS Bulletin A 的短期预测节点，之后以 Skyfield 式三次 Hermite
+平滑过渡至 2800 年的 SMH 2016 长期抛物线。未来预测不代表真实地球自转。
+更早年代使用
 S15 分段模型，-820～-720 年之间以三次 Hermite 接续远古长期模型。
 
 农历结构、天文事件时刻与历史归日是不同层次的数据。历史模式可以采用史料中的

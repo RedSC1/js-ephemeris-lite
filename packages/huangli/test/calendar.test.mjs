@@ -347,7 +347,8 @@ test('civil hourly table partitions a day and handles both Zi slots in all conve
       assert.equal(hours[0].segment,'early-zi');
       assert.equal(hours[12].segment,'late-zi');
       assert.equal(hours[12].endHour,24);
-      assert.equal(hours[12].endJdUT1-hours[0].startJdUT1,1);
+      // A civil UTC day is not exactly one UT1 day when Delta T changes.
+      assert.ok(Math.abs(hours[12].endJdUT1-hours[0].startJdUT1-1)<1/86400);
       for(let i=0;i<13;i++) {
         const h=hours[i], x=c.getDay(year,month,day,{hour:h.startHour});
         assert.equal(h.pillar,x.pillars.hour);

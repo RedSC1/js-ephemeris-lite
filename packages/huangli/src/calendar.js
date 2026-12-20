@@ -157,7 +157,7 @@ export class HuangliCalendar {
         day:createFlyingStarBoard(dayCenter,forward),hour:createFlyingStarBoard(hourCenter,forward),forward},
       ...getThreeCyclesNinePeriods(year),
     };
-    // JulianTime serializes its three time fields; settings and civil labels remain explicit.
+    // JulianTime serializes TT, UT1, UTC and Delta T; settings and civil labels remain explicit.
     return {...result,settings:{...cfg}};
   }
   getMonth(year,month,options={}) {

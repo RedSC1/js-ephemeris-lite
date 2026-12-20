@@ -7,9 +7,9 @@ import {
 import {
   CALENDAR_DAY_BOUNDARY_MODE,
   CALENDAR_MODE,
-  civilDayNumber,
   historicalEventCivilDay,
 } from './chinese-calendar.js';
+import { calendarDayNumber } from './calendar-day.js';
 import {
   ZonedTime,
   calendarDateFromJulianDay,
@@ -124,11 +124,13 @@ function decorateEvent(event, {
   meridianDeg,
   historicalKind,
 }) {
-  const localTime = ZonedTime.fromJulianTime(event.time.jdUT1, utcOffsetMinutes).toJSON();
-  const localCivilDayNumber = civilDayNumber(event.time.jdUT1, utcOffsetMinutes / 1440);
-  let assignedCivilDayNumber = civilDayNumber(
-    event.time.jdUT1,
+  const localTime = ZonedTime.fromJulianTime(event.time, utcOffsetMinutes).toJSON();
+  const localCivilDayNumber = calendarDayNumber(event.time, utcOffsetMinutes / 1440, false);
+  let assignedCivilDayNumber = calendarDayNumber(
+    event.time,
     structureOffset(mode, dayBoundaryMode, utcOffsetMinutes, meridianDeg),
+    mode === CALENDAR_MODE.LOCAL_ASTRONOMICAL
+      && dayBoundaryMode === CALENDAR_DAY_BOUNDARY_MODE.MEAN_SOLAR_MERIDIAN,
   );
   let assignmentSource = mode === CALENDAR_MODE.LOCAL_ASTRONOMICAL
     ? 'local-astronomical'

@@ -115,7 +115,12 @@ See the [asteroid model notes](./docs/asteroids.en.md) for data provenance, accu
 
 - Ephemeris positions and event solvers use **JD(TT)**. Calendar and horizon-observation APIs use **JD(UT1)**.
 - Event `time` values are timezone-free `JulianTime` objects. Use `event.time.toZonedTime(offsetMinutes)` for a civil clock reading.
-- The lightweight time layer assumes `UTC ≈ UT1`; it does not ship leap-second, TAI, or Earth-orientation tables.
+- The time layer includes the historical 1960–1971 UTC frequency adjustments
+  and the IERS leap-second table from 1972 onward. Civil UTC is converted to TT,
+  then to estimated UT1 with ΔT. Dates before 1960 use `UTC ≈ UT1`. Daily EOP
+  products such as `finals2000A` are not bundled. The compact 1962–2025
+  Delta-T table stores January 1 knots derived from IERS 20 C04 and interpolates
+  within each year.
 - Geometric coordinates use the J2000 ecliptic frame. Planetary distance is in AU; geocentric lunar distance is in km. Each API documents any different units.
 - Civil dates use the Gregorian calendar from 1582-10-15 and the Julian calendar before that date. Astronomical year 0 represents 1 BCE.
 - The principal ephemeris models target astronomical years `-6000..10000`. Individual APIs may have narrower limits.
@@ -224,8 +229,9 @@ console.log(instantToHijri(JulianTime.fromUT1(2451545), 480));
 This is a fixed 30-year arithmetic cycle compatible with the upstream calendar rules,
 not an observational or Umm al-Qura calendar. Civil dates use the library's hybrid
 Julian/Gregorian calendar (-6000..10000); nonpositive Hijri years are proleptic.
-Instant conversion requires an explicit fixed offset in integer minutes (±14 hours),
-uses the library's UTC ≈ UT1 convention, and changes day at midnight, not sunset.
+Instant conversion requires an explicit fixed offset in integer minutes (±14 hours)
+and changes day at civil midnight, not sunset. `JulianTime` uses its UTC value for
+civil display; a numeric instant remains a JD(UT1) input.
 Date-only conversion ignores clock fields and does not imply an instant.
 `hijriMonthDays(year, month)` and `isHijriLeapYear(year)` accept Hijri years -10000..10000.
 Run `node examples/hijri-calendar.mjs` for a complete example.

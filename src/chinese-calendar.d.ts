@@ -32,7 +32,7 @@ export interface CalendarOptions {
   mode?: CalendarMode;
   /** Event solver used only for this calendar query; default mid. */
   eventAccuracy?: Accuracy;
-  /** Civil-day boundary used outside the fixed China-standard calendar structure. */
+  /** Fixed clock boundaries use UTC; mean-solar-meridian boundaries use UT1. */
   dayBoundaryMode?: CalendarDayBoundaryMode;
   /** Clock offset used by fixed-utc-offset boundaries and civil-time conversion. */
   utcOffsetMinutes?: number;

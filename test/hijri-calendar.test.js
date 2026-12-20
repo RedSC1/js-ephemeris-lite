@@ -42,8 +42,8 @@ test('leap years and real month lengths, including proleptic years', () => {
   }
 });
 test('explicit offsets select civil midnight, without an implicit Beijing or sunset rule', () => {
-  const before=JulianTime.fromUT1(julianDay({year:2000,month:1,day:1,hour:15,minute:59,second:59}));
-  const boundary=JulianTime.fromUT1(julianDay({year:2000,month:1,day:1,hour:16}));
+  const before=JulianTime.fromUTC(julianDay({year:2000,month:1,day:1,hour:15,minute:59,second:59}));
+  const boundary=JulianTime.fromUTC(julianDay({year:2000,month:1,day:1,hour:16}));
   assert.deepEqual(instantToHijri(before,480),{year:1420,month:9,day:24});
   assert.deepEqual(instantToHijri(boundary,480),{year:1420,month:9,day:25});
   assert.deepEqual(instantToHijri(boundary,0),{year:1420,month:9,day:24});
