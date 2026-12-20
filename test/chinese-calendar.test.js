@@ -173,6 +173,25 @@ test('local astronomical calendar makes clock and meridian day boundaries explic
   }), /required/);
 });
 
+test('fixed-offset instants use UTC midnight while meridian days use UT1', () => {
+  const instant = new ZonedTime({
+    year: 2100, month: 1, day: 2, second: 10, offsetMinutes: 480,
+  }).toJulianTime();
+  const date = { year: 2100, month: 1, day: 2 };
+  const previousDate = { year: 2100, month: 1, day: 1 };
+  for (const mode of Object.values(CALENDAR_MODE)) {
+    const fixed = { mode, utcOffsetMinutes: 480 };
+    const meridian = {
+      ...fixed, dayBoundaryMode: CALENDAR_DAY_BOUNDARY_MODE.MEAN_SOLAR_MERIDIAN,
+      meridianDeg: 120,
+    };
+    assert.deepEqual(instantToLunar(instant, fixed), solarToLunar(date, fixed));
+    assert.deepEqual(instantToLunar(instant.jdUT1, fixed), solarToLunar(date, fixed));
+    assert.deepEqual(instantToLunar(instant, meridian), solarToLunar(previousDate, meridian));
+    assert.deepEqual(instantToLunar(instant.jdUT1, meridian), solarToLunar(previousDate, meridian));
+  }
+});
+
 test('historical month reforms match the C++ regression fixtures', () => {
   const fixtures = [
     [{ year: -456, month: 4, day: 4 }, [-456, -456, 5, 12, false, 30, MONTH_NAME.NORMAL]],

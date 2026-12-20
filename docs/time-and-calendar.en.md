@@ -81,6 +81,9 @@ options used to construct the chart.
 boundary, fixed offset or meridian, and the `fast`, `mid`, or `accurate` solar
 term/new-moon solver. Historical calendar mode changes date assignment; it does
 not replace the physical astronomical event time.
+Fixed-offset calendar days use UTC plus the clock offset; mean-solar-meridian
+days use UT1 plus the longitude offset. Numeric instant inputs still denote
+UT1, and historical calendar assignments remain unchanged.
 
 When converting a lunar day and then constructing a chart, use the same options
 for both operations. Mixing offsets or calendar modes is supported for explicit

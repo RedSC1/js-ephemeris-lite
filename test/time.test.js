@@ -138,6 +138,16 @@ test('UTC, TT and estimated UT1 conversions use the same physical instant', () =
   near(utcToUt1(historical), historical, 0);
 });
 
+test('TT to UTC selects the first historical segment at the 1960 transition', () => {
+  const start = julianDay({ year: 1960, month: 1, day: 1 });
+  for (const seconds of [-60, -1, 0, 1, 10, 35, 36, 60]) {
+    const utc = start + seconds / 86400;
+    near(ttToUtc(utcToTt(utc)), utc, 5e-10);
+    near(JulianTime.fromUTC(utc).jdUTC, utc, 5e-10);
+    near(ut1ToUtc(utcToUt1(utc)), utc, 5e-10);
+  }
+});
+
 test('JulianTime preserves TT event roots and restores JSON without a timezone', () => {
   for (const jdTT of [-450135.9998242189, 2086302.5, 2451545, 2461212.85, 5373484.5]) {
     const time = JulianTime.fromTT(jdTT);

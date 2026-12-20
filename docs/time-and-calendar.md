@@ -87,6 +87,8 @@ console.log(restored.toZonedTime(480));
 
 默认 `mode: 'historical'`、`utcOffsetMinutes: 480`。
 需要现代天文归日时请显式选 `china-astronomical`。
+固定时区按 UTC 加偏移量划日；平均太阳经度日界按 UT1 加经度对应的时差划日。
+传入数值 JD 时仍以 UT1 解释该瞬时，再按所选时标归日。历史历书的归日不变。
 
 ```js
 import { solarToLunar, lunarToSolar, instantToLunar, JulianTime } from 'js-ephemeris-lite';

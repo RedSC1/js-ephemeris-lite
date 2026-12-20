@@ -1,4 +1,5 @@
 import { HISTORICAL_CALENDAR_DATA as HISTORY } from './generated/historical-calendar-data.js';
+import { calendarDayNumber, boundaryTimeToUt1 } from './calendar-day.js';
 import {
   solarLongitudeState,
   solveSolarLongitude,
@@ -83,6 +84,7 @@ function normalizeOptions(options = {}) {
   const localOffset = dayBoundaryMode === CALENDAR_DAY_BOUNDARY_MODE.FIXED_UTC_OFFSET
     ? utcOffsetMinutes / 1440
     : meridianDeg / 360;
+  const localMeanSolar = dayBoundaryMode === CALENDAR_DAY_BOUNDARY_MODE.MEAN_SOLAR_MERIDIAN;
   return {
     mode,
     dayBoundaryMode,
@@ -90,6 +92,8 @@ function normalizeOptions(options = {}) {
     meridianDeg,
     eventAccuracy,
     localOffset,
+    localMeanSolar,
+    structureMeanSolar: mode === CALENDAR_MODE.LOCAL_ASTRONOMICAL && localMeanSolar,
     structureOffset: mode === CALENDAR_MODE.LOCAL_ASTRONOMICAL ? localOffset : CHINA_OFFSET_MINUTES / 1440,
     historical: mode === CALENDAR_MODE.HISTORICAL,
   };
@@ -182,12 +186,12 @@ export function historicalEventCivilDay(kind, estimateJdUT1) {
   return profileCivilDay(kind === 'solarTerm' ? HISTORY.solarTerm : HISTORY.newMoon, eventIndex);
 }
 
-function assignedEventDay(kind, estimateJdUT1, preciseJdUT1, options) {
+function assignedEventDay(kind, time, options) {
   if (options.historical) {
-    const historical = historicalEventCivilDay(kind, estimateJdUT1);
+    const historical = historicalEventCivilDay(kind, asUt1JulianDay(time));
     if (historical !== null) return historical;
   }
-  return civilDayNumber(preciseJdUT1, options.structureOffset);
+  return calendarDayNumber(time, options.structureOffset, options.structureMeanSolar);
 }
 
 function solarTermEvent(index, estimateJdTT, options) {
@@ -197,7 +201,7 @@ function solarTermEvent(index, estimateJdTT, options) {
     indexFromWinterSolstice: index,
     targetLongitude,
     time: solved,
-    civilDayNumber: assignedEventDay('solarTerm', solved.jdUT1, solved.jdUT1, options),
+    civilDayNumber: assignedEventDay('solarTerm', solved, options),
   };
 }
 
@@ -205,12 +209,13 @@ function newMoonEvent(estimateJdTT, options) {
   const solved = solveNewMoon(estimateJdTT, { accuracy: options.eventAccuracy });
   return {
     time: solved,
-    civilDayNumber: assignedEventDay('newMoon', solved.jdUT1, solved.jdUT1, options),
+    civilDayNumber: assignedEventDay('newMoon', solved, options),
   };
 }
 
-function findWinterSolstice(jdUT1, options) {
-  const targetDay = civilDayNumber(jdUT1, options.structureOffset);
+function findWinterSolstice(time, options) {
+  const jdUT1 = asUt1JulianDay(time);
+  const targetDay = calendarDayNumber(time, options.structureOffset, options.structureMeanSolar);
   let event = solarTermEvent(0, ut1ToTt(jdUT1), options);
   while (event.civilDayNumber > targetDay) event = solarTermEvent(0, event.time.jdTT - DAYS_PER_TROPICAL_YEAR, options);
   for (;;) {
@@ -320,7 +325,7 @@ function assignEarlyHistoricalMonths(yearHint, year, options, months) {
       specialNames[index] = MONTH_NAME.LATER_NINE;
     }
     if (!Number.isFinite(estimate)) throw new RangeError('historical month table does not cover this year');
-    yearStarts[index] = assignedEventDay('newMoon', estimate, estimate, options);
+    yearStarts[index] = assignedEventDay('newMoon', estimate, options);
   }
   for (let index = 0; index < months.length; index += 1) {
     let era = 2;
@@ -411,9 +416,8 @@ function assignMonths(year, options) {
 
 /** Build the 25-term/15-new-moon/14-month winter-solstice calendar window containing jdUT1. */
 export function calculateChineseCalendarYear(jdUT1, rawOptions = {}) {
-  const value = asUt1JulianDay(jdUT1);
   const options = normalizeOptions(rawOptions);
-  const winter = findWinterSolstice(value, options);
+  const winter = findWinterSolstice(jdUT1, options);
   const solarTerms = fillSolarTerms(winter, options);
   const newMoons = fillNewMoons(winter, options);
   const year = {
@@ -458,7 +462,7 @@ export function findSolarTerm(jdUT1, { direction = 'previous', filter = 'any', .
       indexFromWinterSolstice: positiveMod(termId + 1, 24),
       targetLongitude: target,
       time: solved,
-      civilDayNumber: assignedEventDay('solarTerm', solved.jdUT1, solved.jdUT1, options),
+      civilDayNumber: assignedEventDay('solarTerm', solved, options),
     };
     const difference = candidate.time.jdUT1 - value;
     const valid = direction === 'next' ? difference > ROOT_EQUALITY_DAYS : difference <= ROOT_EQUALITY_DAYS;
@@ -486,7 +490,8 @@ export function getSpecificSolarTerm(civilYear, termIndexFromVernalEquinox, rawO
 export function solarToLunar(solarDate, rawOptions = {}) {
   const options = normalizeOptions(rawOptions);
   const targetDay = solarDateDayNumber(solarDate);
-  const year = calculateChineseCalendarYear(targetDay - options.structureOffset, options);
+  const anchor = boundaryTimeToUt1(targetDay - options.structureOffset, options.structureMeanSolar);
+  const year = calculateChineseCalendarYear(anchor, options);
   for (const month of year.months) {
     if (month.firstCivilDayNumber >= year.secondWinterSolsticeDayNumber) break;
     if (targetDay < month.firstCivilDayNumber || targetDay >= month.firstCivilDayNumber + month.dayCount) continue;
@@ -505,9 +510,8 @@ export function solarToLunar(solarDate, rawOptions = {}) {
 
 /** Convert an instant using the configured local civil date, then the selected calendar structure. */
 export function instantToLunar(jdUT1, rawOptions = {}) {
-  const value = asUt1JulianDay(jdUT1);
   const options = normalizeOptions(rawOptions);
-  const localDate = solarDateFromDayNumber(civilDayNumber(value, options.localOffset));
+  const localDate = solarDateFromDayNumber(calendarDayNumber(jdUT1, options.localOffset, options.localMeanSolar));
   return solarToLunar(localDate, rawOptions);
 }
 
@@ -519,7 +523,9 @@ export function lunarToSolar(lunarDate, rawOptions = {}) {
   }
   const options = normalizeOptions(rawOptions);
   for (let offset = 0; offset <= 1; offset += 1) {
-    const anchor = julianDay({ year: lunarDate.year + offset, month: 6, day: 1, hour: 12 }) - options.structureOffset;
+    const anchor = boundaryTimeToUt1(
+      julianDay({ year: lunarDate.year + offset, month: 6, day: 1, hour: 12 }) - options.structureOffset,
+      options.structureMeanSolar);
     const year = calculateChineseCalendarYear(anchor, options);
     for (const month of year.months) {
       if (month.firstCivilDayNumber >= year.secondWinterSolsticeDayNumber) break;

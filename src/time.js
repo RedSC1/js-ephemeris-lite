@@ -412,6 +412,8 @@ export function utcToTt(jdUTC) {
   return jdUTC + (taiMinusUtc + TT_MINUS_TAI_SECONDS) / SECONDS_PER_DAY;
 }
 
+const UTC_HISTORY_START_TT = utcToTt(UTC_HISTORY_START_JD);
+
 /**
  * Convert TT to civil UTC by reversing utcToTt(). The short iteration only
  * selects the correct TAI-UTC segment around a step boundary; JavaScript Date
@@ -419,14 +421,15 @@ export function utcToTt(jdUTC) {
  */
 export function ttToUtc(jdTT) {
   if (!Number.isFinite(jdTT)) throw new TypeError('jdTT must be finite');
-  const historicalUt1 = ttToUt1(jdTT);
-  if (historicalUt1 < UTC_HISTORY_START_JD) return historicalUt1;
-  let jdUTC = jdTT - (TAI_MINUS_UTC_HISTORY.at(-1)[1] + TT_MINUS_TAI_SECONDS)
-    / SECONDS_PER_DAY;
+  // The history starts at a UTC epoch, not at an estimated UT1 epoch or an
+  // initial guess based on the latest leap-second offset.
+  if (jdTT < UTC_HISTORY_START_TT) return ttToUt1(jdTT);
+  let jdUTC = Math.max(UTC_HISTORY_START_JD,
+    jdTT - (TAI_MINUS_UTC_HISTORY.at(-1)[1] + TT_MINUS_TAI_SECONDS) / SECONDS_PER_DAY);
   for (let iteration = 0; iteration < 3; iteration += 1) {
     const taiMinusUtc = taiMinusUtcSeconds(jdUTC);
-    if (taiMinusUtc === null) return historicalUt1;
-    jdUTC = jdTT - (taiMinusUtc + TT_MINUS_TAI_SECONDS) / SECONDS_PER_DAY;
+    jdUTC = Math.max(UTC_HISTORY_START_JD,
+      jdTT - (taiMinusUtc + TT_MINUS_TAI_SECONDS) / SECONDS_PER_DAY);
   }
   return jdUTC;
 }

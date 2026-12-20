@@ -10,6 +10,7 @@ import {
   elongationState,
   ZonedTime,
   JulianTime,
+  calculateChineseCalendarYear,
 } from '../src/index.js';
 
 function phaseResidual(value, target) {
@@ -40,6 +41,21 @@ test('annual qishuo table contains one civil year of terms and new moons', () =>
   assert.ok(result.events.every(event => event.localTime.year === 2000));
   assert.ok(result.events.every(event => event.time.jdUT1 >= result.startJdUT1 && event.time.jdUT1 < result.endJdUT1));
   assert.ok(result.events.every(event => !('residualRadians' in event) && !('iterations' in event)));
+});
+
+test('qi-shuo assignment separates fixed civil and mean-solar midnight', () => {
+  const fixed = { mode: CALENDAR_MODE.LOCAL_ASTRONOMICAL, utcOffsetMinutes: 480 };
+  const meridian = { ...fixed, dayBoundaryMode: CALENDAR_DAY_BOUNDARY_MODE.MEAN_SOLAR_MERIDIAN, meridianDeg: 120 };
+  const event = getQiShuoYear(2500, fixed).events.find(e => e.name === '雨水');
+  const solarEvent = getQiShuoYear(2500, meridian).events.find(e => e.name === '雨水');
+  assert.equal(event.time.jdTT, solarEvent.time.jdTT);
+  assert.deepEqual(event.localDate, { year: 2500, month: 2, day: 19 });
+  assert.deepEqual(event.assignedDate, event.localDate);
+  assert.deepEqual(solarEvent.localDate, event.localDate);
+  assert.deepEqual(solarEvent.assignedDate, { year: 2500, month: 2, day: 18 });
+  const calendar = calculateChineseCalendarYear(event.time, fixed);
+  const term = calendar.solarTerms.find(e => Math.abs(e.time.jdTT - event.time.jdTT) < 1e-7);
+  assert.equal(term.civilDayNumber, event.assignedCivilDayNumber);
 });
 
 test('annual qishuo table can combine four phases and 72 pentads without duplicate term roots', () => {
