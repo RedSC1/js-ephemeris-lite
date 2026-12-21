@@ -104,7 +104,7 @@ console.log(searchSolarEclipses(
 - Longitude crossings, conjunctions, oppositions, stations, sign ingresses, apsides, nodes, and greatest elongations.
 - Global and local solar/lunar eclipse searches, contact times, and local visibility using circular-limb shadow geometry.
 - Twenty-four solar terms, seventy-two pentads, new moons, and arbitrary principal lunar phases.
-- Chinese calendar conversion, leap months, historical calendar reforms, Chinese era names, and Ganzhi.
+- Chinese calendar conversion, leap months, historical calendar reforms and Ganzhi. Import era names, constants and types from the separate entry: `import { getChineseEraNames } from 'js-ephemeris-lite/chinese-era'`. No separate installation is needed.
 - Mean solar time, apparent solar time, equation of time, sunrise/sunset, twilight, polar-day, and polar-night handling.
 - TSC1 v1 star-catalog parsing, alias lookup, 3D space-motion propagation, and apparent fixed-star positions. The optional `star-catalog-lite` package supplies the default bright-star catalog.
 - Long-range geometric positions for nine asteroids and centaurs through the optional `asteroid-ephemeris-lite` package.

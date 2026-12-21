@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const seriesPath = path.join(root, 'src/moon-series.js');
+const seriesPath = path.join(root, 'scripts/series-input/moon-series.js');
 const outputPath = path.join(root, 'src/moon-prefix-counts.js');
 const series = await import(`${pathToFileURL(seriesPath).href}?tiers=${Date.now()}`);
 const names = ['MOON_L', 'MOON_B', 'MOON_R'];

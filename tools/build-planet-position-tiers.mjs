@@ -3,9 +3,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const seriesPath = path.join(root, 'src/planet-series.js');
 const outputPath = path.join(root, 'src/planet-prefix-counts.js');
-const series = await import(`${pathToFileURL(seriesPath).href}?tiers=${Date.now()}`);
 
 const BODIES = Object.freeze({
   MERCURY: 0.39,
@@ -93,7 +91,8 @@ const generated = [
 ];
 
 for (const [body, radiusAu] of Object.entries(BODIES)) {
-  const bodyPath = path.join(root, `src/${body.toLowerCase()}-series.js`);
+  const bodyPath = path.join(root, `scripts/series-input/${body.toLowerCase()}-series.js`);
+  const series = await import(pathToFileURL(bodyPath).href);
   let source = fs.readFileSync(bodyPath, 'utf8');
   const names = ['L', 'B', 'R'].map(axis => `${body}_${axis}`);
   const axes = names.map(name => series[name]);

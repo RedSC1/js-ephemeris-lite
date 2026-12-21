@@ -1,6 +1,9 @@
 import { earthHeliocentricState } from './sun-moon-ephemeris.js';
 export * from './sun-moon-ephemeris.js';
-import { planetModels } from './planet-models.js';
+import {
+  planetModels, mercuryModel, venusModel, marsModel, jupiterModel,
+  saturnModel, uranusModel, neptuneModel,
+} from './planet-models.js';
 import { plutoModel } from './pluto-model.js';
 export { PLUTO_MODEL_INFO } from './pluto-model.js';
 import { checkedAccuracy } from './accuracy.js';
@@ -29,9 +32,12 @@ function assertPlanet(planet) {
  */
 export function planetHeliocentricState(planet, jdTT, accuracy = 'accurate') {
   assertPlanet(planet);
+  return modelState(planet === PLANET.PLUTO ? plutoModel : planetModels[planet], jdTT, accuracy);
+}
+
+function modelState(model, jdTT, accuracy) {
   if (!Number.isFinite(jdTT)) throw new TypeError('jdTT must be finite');
-  return (planet === PLANET.PLUTO ? plutoModel : planetModels[planet])
-    .accuracyState(jdTT, checkedAccuracy(accuracy));
+  return model.accuracyState(jdTT, checkedAccuracy(accuracy));
 }
 
 export function planetHeliocentricPosition(planet, jdTT, accuracy = 'accurate') {
@@ -53,43 +59,43 @@ export function planetGeocentricPosition(planet, jdTT, accuracy = 'accurate') {
 }
 
 export const mercuryHeliocentricState = (jdTT, accuracy = 'accurate') => (
-  planetHeliocentricState(PLANET.MERCURY, jdTT, accuracy)
+  modelState(mercuryModel, jdTT, accuracy)
 );
 export const mercuryHeliocentricPosition = (jdTT, accuracy = 'accurate') => (
   mercuryHeliocentricState(jdTT, accuracy).position
 );
 export const venusHeliocentricState = (jdTT, accuracy = 'accurate') => (
-  planetHeliocentricState(PLANET.VENUS, jdTT, accuracy)
+  modelState(venusModel, jdTT, accuracy)
 );
 export const venusHeliocentricPosition = (jdTT, accuracy = 'accurate') => (
   venusHeliocentricState(jdTT, accuracy).position
 );
 export const marsHeliocentricState = (jdTT, accuracy = 'accurate') => (
-  planetHeliocentricState(PLANET.MARS, jdTT, accuracy)
+  modelState(marsModel, jdTT, accuracy)
 );
 export const marsHeliocentricPosition = (jdTT, accuracy = 'accurate') => (
   marsHeliocentricState(jdTT, accuracy).position
 );
 export const jupiterHeliocentricState = (jdTT, accuracy = 'accurate') => (
-  planetHeliocentricState(PLANET.JUPITER, jdTT, accuracy)
+  modelState(jupiterModel, jdTT, accuracy)
 );
 export const jupiterHeliocentricPosition = (jdTT, accuracy = 'accurate') => (
   jupiterHeliocentricState(jdTT, accuracy).position
 );
 export const saturnHeliocentricState = (jdTT, accuracy = 'accurate') => (
-  planetHeliocentricState(PLANET.SATURN, jdTT, accuracy)
+  modelState(saturnModel, jdTT, accuracy)
 );
 export const saturnHeliocentricPosition = (jdTT, accuracy = 'accurate') => (
   saturnHeliocentricState(jdTT, accuracy).position
 );
 export const uranusHeliocentricState = (jdTT, accuracy = 'accurate') => (
-  planetHeliocentricState(PLANET.URANUS, jdTT, accuracy)
+  modelState(uranusModel, jdTT, accuracy)
 );
 export const uranusHeliocentricPosition = (jdTT, accuracy = 'accurate') => (
   uranusHeliocentricState(jdTT, accuracy).position
 );
 export const neptuneHeliocentricState = (jdTT, accuracy = 'accurate') => (
-  planetHeliocentricState(PLANET.NEPTUNE, jdTT, accuracy)
+  modelState(neptuneModel, jdTT, accuracy)
 );
 export const neptuneHeliocentricPosition = (jdTT, accuracy = 'accurate') => (
   neptuneHeliocentricState(jdTT, accuracy).position
@@ -97,7 +103,7 @@ export const neptuneHeliocentricPosition = (jdTT, accuracy = 'accurate') => (
 
 /** WARNING: outside 1600..2200 Pluto uses a coarse fallback, not a precision ephemeris. */
 export const plutoHeliocentricState = (jdTT, accuracy = 'accurate') => (
-  planetHeliocentricState(PLANET.PLUTO, jdTT, accuracy)
+  modelState(plutoModel, jdTT, accuracy)
 );
 /** WARNING: outside 1600..2200 Pluto remains computable but is low accuracy. */
 export const plutoHeliocentricPosition = (jdTT, accuracy = 'accurate') => (

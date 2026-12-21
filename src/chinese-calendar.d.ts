@@ -135,5 +135,6 @@ export const HISTORICAL_PROFILE_INFO: Readonly<{
   profileEndJd: number;
   newMoonEvents: number;
   solarTermEvents: number;
+  /** Byte size of the source profile's mask and sign bitmaps, not the JS encoding. */
   packedBitBytes: number;
 }>;

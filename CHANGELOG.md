@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Tree-shake unused planetary tables for named heliocentric helpers and root sidereal time / sky constants. Delta-code frequency indices without changing quantized values.
+- Pack historical calendar corrections as ternary strings and encode the lunar and near-epoch Pluto integer tables losslessly.
+- **Breaking:** move all Chinese era exports (including types and constants) from the root to the existing `js-ephemeris-lite/chinese-era` entry. Calendar conversion stays at the root.
+- Decode compact per-body planetary coefficients and reconstruct lunar phases at module initialization. Preserve the three accuracy tiers and term order; numerical results need not be bit-identical.
+- Store historical era boundaries losslessly as day numbers and durations where possible.
+
 ## 1.3.1
 
 - Fix civil-clock to UT1 inversion in Ziwei flow stepping and reverse search boundaries.

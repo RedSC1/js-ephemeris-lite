@@ -1,3 +1,4 @@
+import { historicalCorrection } from './series-codec.js';
 import { HISTORICAL_CALENDAR_DATA as HISTORY } from './generated/historical-calendar-data.js';
 import { calendarDayNumber, boundaryTimeToUt1 } from './calendar-day.js';
 import {
@@ -122,31 +123,6 @@ function solarDateDayNumber(date) {
   return dayNumber;
 }
 
-function popcount32(value) {
-  let word = value >>> 0;
-  word -= (word >>> 1) & 0x55555555;
-  word = (word & 0x33333333) + ((word >>> 2) & 0x33333333);
-  return (((word + (word >>> 4)) & 0x0f0f0f0f) * 0x01010101) >>> 24;
-}
-
-function packedBitAt(words, bitIndex) {
-  return ((words[bitIndex >>> 5] >>> (bitIndex & 31)) & 1) !== 0;
-}
-
-function packedRank(words, prefixes, bitIndex) {
-  const blockIndex = Math.floor(bitIndex / HISTORY.rankBlockEvents);
-  const blockWord = blockIndex * (HISTORY.rankBlockEvents / 32);
-  const wordIndex = bitIndex >>> 5;
-  let rank = prefixes[blockIndex];
-  for (let index = blockWord; index < wordIndex; index += 1) rank += popcount32(words[index]);
-  const bitInWord = bitIndex & 31;
-  if (bitInWord !== 0) {
-    const mask = 0xffffffff >>> (32 - bitInWord);
-    rank += popcount32(words[wordIndex] & mask);
-  }
-  return rank;
-}
-
 function roundedLinearDay(segment, eventIndex, phaseTicks = 0) {
   const [firstEventIndex, , baseTicks, stepTicks] = segment;
   const ticks = baseTicks + stepTicks * (eventIndex - firstEventIndex) + phaseTicks;
@@ -161,11 +137,8 @@ function profileCivilDay(profile, eventIndex) {
   }
   const localIndex = eventIndex - profile.tail[0];
   const phase = profile.phaseTicks ? profile.phaseTicks[localIndex % profile.phaseTicks.length] : 0;
-  let day = roundedLinearDay(profile.tail, eventIndex, phase);
-  if (!packedBitAt(profile.residualMask, localIndex)) return day;
-  const rank = packedRank(profile.residualMask, profile.residualRank, localIndex);
-  day += packedBitAt(profile.residualSigns, rank) ? 1 : -1;
-  return day;
+  const day = roundedLinearDay(profile.tail, eventIndex, phase);
+  return day + historicalCorrection(profile.corrections, localIndex);
 }
 
 function historicalEventIndex(kind, estimateJdUT1) {
@@ -587,6 +560,5 @@ export const HISTORICAL_PROFILE_INFO = Object.freeze({
   profileEndJd: HISTORY.profileEndJd,
   newMoonEvents: HISTORY.newMoon.eventCount,
   solarTermEvents: HISTORY.solarTerm.eventCount,
-  packedBitBytes: HISTORY.newMoon.residualMask.byteLength + HISTORY.newMoon.residualSigns.byteLength
-    + HISTORY.solarTerm.residualMask.byteLength + HISTORY.solarTerm.residualSigns.byteLength,
+  packedBitBytes: HISTORY.packedBitBytes,
 });

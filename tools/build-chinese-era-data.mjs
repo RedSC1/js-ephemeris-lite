@@ -13,7 +13,7 @@ const sxwnlPath = process.argv[2]
 const dilaPath = process.argv[3]
   ?? '/tmp/dila-time-inspect/authority_time_chinese/authority_time_chinese.sql';
 const outputPath = process.argv[4]
-  ?? path.join(projectRoot, 'src/generated/chinese-era-data.js');
+  ?? path.join(projectRoot, 'scripts/series-input/chinese-era-data.js');
 const manakaiPath = process.argv[5]
   ?? '/tmp/manakai-era-defs.json';
 const manakaiTagsPath = process.argv[6]
