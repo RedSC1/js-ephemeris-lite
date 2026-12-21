@@ -3,15 +3,17 @@ import assert from 'node:assert/strict';
 
 import {
   CALENDAR_MODE,
+  ZonedTime,
+  lunarToSolar,
+} from 'js-ephemeris-lite';
+import {
   HONGXIAN_ERA_END_JD_EXCLUSIVE,
   HONGXIAN_ERA_START_JD,
   MODERN_CHINA_ESTABLISHMENT_JD,
   MODERN_CHINA_ERA_START_JD,
   REPUBLIC_OF_CHINA_ERA_START_JD,
-  ZonedTime,
   getChineseEraNames,
-  lunarToSolar,
-} from '../src/index.js';
+} from 'js-ephemeris-lite/chinese-era';
 import {
   CHINESE_ERA_RECORDS,
   MANAKAI_SUPPLEMENTAL_ERA_RECORDS,

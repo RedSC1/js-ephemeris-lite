@@ -23,13 +23,22 @@ function directModel(L, B, R, prefixCounts) {
   return createDirectPlanetModel(L, B, R, { prefixCounts, accuracyLimits: DIRECT_LIMITS });
 }
 
+// Named helpers only require one model; the dynamic dispatcher needs them all.
+export const mercuryModel = /* @__PURE__ */ directModel(MERCURY_L, MERCURY_B, MERCURY_R, MERCURY_PREFIX_COUNTS);
+export const venusModel = /* @__PURE__ */ directModel(VENUS_L, VENUS_B, VENUS_R, VENUS_PREFIX_COUNTS);
+export const marsModel = /* @__PURE__ */ directModel(MARS_L, MARS_B, MARS_R, MARS_PREFIX_COUNTS);
+export const jupiterModel = /* @__PURE__ */ directModel(JUPITER_L, JUPITER_B, JUPITER_R, JUPITER_PREFIX_COUNTS);
+export const saturnModel = /* @__PURE__ */ directModel(SATURN_L, SATURN_B, SATURN_R, SATURN_PREFIX_COUNTS);
+export const uranusModel = /* @__PURE__ */ directModel(URANUS_L, URANUS_B, URANUS_R, URANUS_PREFIX_COUNTS);
+export const neptuneModel = /* @__PURE__ */ directModel(NEPTUNE_L, NEPTUNE_B, NEPTUNE_R, NEPTUNE_PREFIX_COUNTS);
+
 export const planetModels = {
-  mercury: directModel(MERCURY_L, MERCURY_B, MERCURY_R, MERCURY_PREFIX_COUNTS),
-  venus: directModel(VENUS_L, VENUS_B, VENUS_R, VENUS_PREFIX_COUNTS),
+  mercury: mercuryModel,
+  venus: venusModel,
   earth: earthModel,
-  mars: directModel(MARS_L, MARS_B, MARS_R, MARS_PREFIX_COUNTS),
-  jupiter: directModel(JUPITER_L, JUPITER_B, JUPITER_R, JUPITER_PREFIX_COUNTS),
-  saturn: directModel(SATURN_L, SATURN_B, SATURN_R, SATURN_PREFIX_COUNTS),
-  uranus: directModel(URANUS_L, URANUS_B, URANUS_R, URANUS_PREFIX_COUNTS),
-  neptune: directModel(NEPTUNE_L, NEPTUNE_B, NEPTUNE_R, NEPTUNE_PREFIX_COUNTS),
+  mars: marsModel,
+  jupiter: jupiterModel,
+  saturn: saturnModel,
+  uranus: uranusModel,
+  neptune: neptuneModel,
 };

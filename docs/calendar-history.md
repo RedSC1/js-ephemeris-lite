@@ -23,7 +23,8 @@
 ## 中国纪年查询
 
 ```js
-import { ZonedTime, getChineseEraNames } from 'js-ephemeris-lite';
+import { ZonedTime } from 'js-ephemeris-lite';
+import { getChineseEraNames } from 'js-ephemeris-lite/chinese-era';
 
 const time = new ZonedTime({
   year: 1949, month: 10, day: 1, hour: 15, offsetMinutes: 480,
