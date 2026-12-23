@@ -1,14 +1,24 @@
-import { ZH_HANT_CHARACTERS, ZH_HANT_PHRASES } from './zh-hant-data.js';
+import { ZH_HANT_CHARACTERS, PHRASE_SOURCES, PHRASE_EXCEPTIONS } from './zh-hant-data.js';
 
 export const HUANGLI_LOCALE = Object.freeze({ SIMPLIFIED: 'zh-Hans', TRADITIONAL: 'zh-Hant' });
 const LOCALES = new Set(Object.values(HUANGLI_LOCALE));
-const PHRASES = new Map(ZH_HANT_PHRASES);
-const PHRASES_BY_FIRST = new Map();
-for (const [source, target] of ZH_HANT_PHRASES) {
-  const matches = PHRASES_BY_FIRST.get(source[0]) ?? [];
-  matches.push([source, target]);
-  PHRASES_BY_FIRST.set(source[0], matches);
+let dictionary;
+function getDictionary() {
+  if (dictionary) return dictionary;
+  const exact = new Map();
+  const byFirst = new Map();
+  for (const source of PHRASE_SOURCES.split('|')) {
+    const target = PHRASE_EXCEPTIONS[source] ??
+      [...source].map(c => ZH_HANT_CHARACTERS[c] ?? c).join('');
+    exact.set(source, target);
+    const matches = byFirst.get(source[0]) ?? [];
+    matches.push([source, target]);
+    byFirst.set(source[0], matches);
+  }
+  dictionary = { exact, byFirst };
+  return dictionary;
 }
+
 const HAN_RUN = /\p{Script=Han}+/gu;
 
 export function validateHuangliLocale(locale) {
@@ -17,11 +27,12 @@ export function validateHuangliLocale(locale) {
 }
 
 function convertRun(run) {
-  const exact = PHRASES.get(run);
+  const { exact: phrases, byFirst } = getDictionary();
+  const exact = phrases.get(run);
   if (exact !== undefined) return exact;
   let result = '';
   for (let index = 0; index < run.length;) {
-    const match = (PHRASES_BY_FIRST.get(run[index]) ?? []).find(([source]) => run.startsWith(source, index));
+    const match = (byFirst.get(run[index]) ?? []).find(([source]) => run.startsWith(source, index));
     if (match) {
       result += match[1];
       index += match[0].length;

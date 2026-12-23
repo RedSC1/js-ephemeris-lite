@@ -1,9 +1,14 @@
 import { asteroidOrbitalRadius, asteroidTrueAnomaly } from './asteroid-kepler.js';
-import {
-  CENTAUR_ASTEROID_COUNTS,
-  CENTAUR_ASTEROID_DATA_BASE64,
-} from './asteroid-centaur-data.js';
-import { STABLE_ASTEROID_DATA_BASE64 } from './asteroid-stable-data.js';
+import { decodeTable, STABLE_RECORD, CENTAUR_RECORD } from './codec.js';
+import ceresTable from './generated/ceres.js';
+import pallasTable from './generated/pallas.js';
+import junoTable from './generated/juno.js';
+import vestaTable from './generated/vesta.js';
+import erosTable from './generated/eros.js';
+import lilith1181Table from './generated/lilith_1181.js';
+import chironTable from './generated/chiron.js';
+import pholusTable from './generated/pholus.js';
+import nessusTable from './generated/nessus.js';
 import { icrfEquatorialToJ2000Ecliptic } from 'js-ephemeris-lite/coordinates';
 import { earthHeliocentricPosition } from 'js-ephemeris-lite/sun-moon';
 
@@ -18,12 +23,9 @@ const FREQUENCY_COUNT = 64;
 const ELEMENT_COUNT = 6;
 const SECULAR_COUNT = 6;
 const AMPLITUDE_DEGREE = 2;
-const COEFFICIENT_ROWS = 390;
-const SEGMENT_BYTES = 16 + FREQUENCY_COUNT * 4 + COEFFICIENT_ROWS * ELEMENT_COUNT * 4;
 const CENTAUR_START_JD = 625295;
 const CENTAUR_TICK_DAYS = 0.125 * JULIAN_YEAR_DAYS;
 const CENTAUR_TICK_COUNT = 48000;
-const CENTAUR_RECORD_BYTES = 98;
 const CENTAUR_BLEND_FRACTION = 0.2;
 
 export const ASTEROID = Object.freeze({
@@ -37,42 +39,6 @@ export const ASTEROID = Object.freeze({
   PHOLUS: 'pholus',
   NESSUS: 'nessus',
 });
-
-const STABLE_BODIES = Object.freeze([
-  ASTEROID.CERES, ASTEROID.PALLAS, ASTEROID.JUNO,
-  ASTEROID.VESTA, ASTEROID.EROS, ASTEROID.LILITH_1181,
-]);
-const CENTAUR_BODIES = Object.freeze([ASTEROID.CHIRON, ASTEROID.PHOLUS, ASTEROID.NESSUS]);
-const STABLE_BODY_INDEX = new Map(STABLE_BODIES.map((body, index) => [body, index]));
-const CENTAUR_BODY_INDEX = new Map(CENTAUR_BODIES.map((body, index) => [body, index]));
-
-function decodeBase64(base64) {
-  const binary = atob(base64);
-  const bytes = new Uint8Array(binary.length);
-  for (let index = 0; index < binary.length; index++) bytes[index] = binary.charCodeAt(index);
-  return new DataView(bytes.buffer);
-}
-
-let stableData;
-let centaurData;
-
-function dataView() {
-  stableData ??= decodeBase64(STABLE_ASTEROID_DATA_BASE64);
-  return stableData;
-}
-
-function centaurDataView() {
-  centaurData ??= decodeBase64(CENTAUR_ASTEROID_DATA_BASE64);
-  return centaurData;
-}
-
-function checkedBody(body) {
-  const stableIndex = STABLE_BODY_INDEX.get(body);
-  if (stableIndex !== undefined) return { kind: 'stable', index: stableIndex };
-  const centaurIndex = CENTAUR_BODY_INDEX.get(body);
-  if (centaurIndex !== undefined) return { kind: 'centaur', index: centaurIndex };
-  throw new RangeError(`unknown lightweight asteroid: ${body}`);
-}
 
 function checkedJulianDay(jdTT) {
   if (!Number.isFinite(jdTT)) throw new TypeError('jdTT must be finite');
@@ -88,9 +54,8 @@ function coefficient(view, base, row, element) {
   return view.getFloat32(offset, true);
 }
 
-function evaluateSegmentElements(bodyIndex, segmentIndex, jdTT) {
-  const base = (bodyIndex * SEGMENTS_PER_BODY + segmentIndex) * SEGMENT_BYTES;
-  const view = dataView();
+function evaluateSegmentElements(view, segmentIndex, jdTT) {
+  const base = segmentIndex * STABLE_RECORD;
   const epoch = view.getFloat64(base, true);
   const halfSpan = view.getFloat64(base + 8, true);
   const normalized = (jdTT - epoch) / halfSpan;
@@ -136,25 +101,25 @@ function correctedBoundaryPosition(raw, ownAtBoundary, otherAtBoundary, distance
     + weight * (otherAtBoundary[index] - ownAtBoundary[index]) / 2);
 }
 
-function stableIcrfPosition(bodyIndex, jdTT, year) {
+function stableIcrfPosition(view, jdTT, year) {
   const segmentIndex = Math.min(SEGMENTS_PER_BODY - 1, Math.max(
     0, Math.floor((year - START_YEAR) / SEGMENT_YEARS),
   ));
-  const raw = elementsToPosition(evaluateSegmentElements(bodyIndex, segmentIndex, jdTT));
+  const raw = elementsToPosition(evaluateSegmentElements(view, segmentIndex, jdTT));
   const segmentStartYear = START_YEAR + segmentIndex * SEGMENT_YEARS;
   const distanceFromStart = year - segmentStartYear;
   if (segmentIndex > 0 && distanceFromStart < STABLE_BLEND_YEARS) {
     const boundaryJd = J2000 + (segmentStartYear - 2000) * JULIAN_YEAR_DAYS;
-    const own = elementsToPosition(evaluateSegmentElements(bodyIndex, segmentIndex, boundaryJd));
-    const other = elementsToPosition(evaluateSegmentElements(bodyIndex, segmentIndex - 1, boundaryJd));
+    const own = elementsToPosition(evaluateSegmentElements(view, segmentIndex, boundaryJd));
+    const other = elementsToPosition(evaluateSegmentElements(view, segmentIndex - 1, boundaryJd));
     return correctedBoundaryPosition(raw, own, other, distanceFromStart, STABLE_BLEND_YEARS);
   }
   const distanceFromEnd = segmentStartYear + SEGMENT_YEARS - year;
   if (segmentIndex + 1 < SEGMENTS_PER_BODY && distanceFromEnd < STABLE_BLEND_YEARS) {
     const boundaryJd = J2000
       + (segmentStartYear + SEGMENT_YEARS - 2000) * JULIAN_YEAR_DAYS;
-    const own = elementsToPosition(evaluateSegmentElements(bodyIndex, segmentIndex, boundaryJd));
-    const other = elementsToPosition(evaluateSegmentElements(bodyIndex, segmentIndex + 1, boundaryJd));
+    const own = elementsToPosition(evaluateSegmentElements(view, segmentIndex, boundaryJd));
+    const other = elementsToPosition(evaluateSegmentElements(view, segmentIndex + 1, boundaryJd));
     return correctedBoundaryPosition(raw, own, other, distanceFromEnd, STABLE_BLEND_YEARS);
   }
   return raw;
@@ -177,35 +142,27 @@ function elementsToPosition(elements) {
   ];
 }
 
-function centaurBodyRecordOffset(bodyIndex) {
-  let records = 0;
-  for (let index = 0; index < bodyIndex; index++) records += CENTAUR_ASTEROID_COUNTS[index];
-  return records;
-}
-
-function centaurRecord(view, bodyIndex, index) {
-  const count = CENTAUR_ASTEROID_COUNTS[bodyIndex];
-  const bodyRecordOffset = centaurBodyRecordOffset(bodyIndex);
-  const offset = (bodyRecordOffset + index) * CENTAUR_RECORD_BYTES;
+function centaurRecord(view, index) {
+  const count = view.byteLength / CENTAUR_RECORD;
+  const offset = index * CENTAUR_RECORD;
   const startTick = view.getUint16(offset, true);
   const endTick = index + 1 < count
-    ? view.getUint16(offset + CENTAUR_RECORD_BYTES, true)
+    ? view.getUint16(offset + CENTAUR_RECORD, true)
     : CENTAUR_TICK_COUNT;
   return { index, offset, startTick, endTick };
 }
 
-function findCentaurRecord(view, bodyIndex, jdTT) {
-  const count = CENTAUR_ASTEROID_COUNTS[bodyIndex];
-  const bodyOffset = centaurBodyRecordOffset(bodyIndex) * CENTAUR_RECORD_BYTES;
+function findCentaurRecord(view, jdTT) {
+  const count = view.byteLength / CENTAUR_RECORD;
   const targetTick = (jdTT - CENTAUR_START_JD) / CENTAUR_TICK_DAYS;
   let low = 0, high = count;
   while (low + 1 < high) {
     const middle = (low + high) >>> 1;
-    const tick = view.getUint16(bodyOffset + middle * CENTAUR_RECORD_BYTES, true);
+    const tick = view.getUint16(middle * CENTAUR_RECORD, true);
     if (tick <= targetTick) low = middle;
     else high = middle;
   }
-  return centaurRecord(view, bodyIndex, low);
+  return centaurRecord(view, low);
 }
 
 function centaurChebyshev(view, offset, x) {
@@ -231,8 +188,8 @@ function evaluateCentaurRecord(view, record, jdTT) {
   ];
 }
 
-function correctCentaurBoundary(view, bodyIndex, record, raw, adjacentIndex, boundaryTick, distance) {
-  const adjacent = centaurRecord(view, bodyIndex, adjacentIndex);
+function correctCentaurBoundary(view, record, raw, adjacentIndex, boundaryTick, distance) {
+  const adjacent = centaurRecord(view, adjacentIndex);
   const boundaryJd = CENTAUR_START_JD + boundaryTick * CENTAUR_TICK_DAYS;
   const own = evaluateCentaurRecord(view, record, boundaryJd);
   const other = evaluateCentaurRecord(view, adjacent, boundaryJd);
@@ -242,56 +199,132 @@ function correctCentaurBoundary(view, bodyIndex, record, raw, adjacentIndex, bou
   return correctedBoundaryPosition(raw, own, other, distance, width);
 }
 
-function centaurIcrfPosition(bodyIndex, jdTT) {
-  const view = centaurDataView();
-  const record = findCentaurRecord(view, bodyIndex, jdTT);
+function centaurIcrfPosition(view, jdTT) {
+  const record = findCentaurRecord(view, jdTT);
   const raw = evaluateCentaurRecord(view, record, jdTT);
-  const count = CENTAUR_ASTEROID_COUNTS[bodyIndex];
+  const count = view.byteLength / CENTAUR_RECORD;
   const start = CENTAUR_START_JD + record.startTick * CENTAUR_TICK_DAYS;
   const end = CENTAUR_START_JD + record.endTick * CENTAUR_TICK_DAYS;
   if (record.index > 0) {
-    const adjacent = centaurRecord(view, bodyIndex, record.index - 1);
+    const adjacent = centaurRecord(view, record.index - 1);
     const width = Math.min(
       record.endTick - record.startTick, adjacent.endTick - adjacent.startTick,
     ) * CENTAUR_TICK_DAYS * CENTAUR_BLEND_FRACTION;
     if (jdTT - start < width) {
       return correctCentaurBoundary(
-        view, bodyIndex, record, raw, record.index - 1, record.startTick, jdTT - start,
+        view, record, raw, record.index - 1, record.startTick, jdTT - start,
       );
     }
   }
   if (record.index + 1 < count) {
-    const adjacent = centaurRecord(view, bodyIndex, record.index + 1);
+    const adjacent = centaurRecord(view, record.index + 1);
     const width = Math.min(
       record.endTick - record.startTick, adjacent.endTick - adjacent.startTick,
     ) * CENTAUR_TICK_DAYS * CENTAUR_BLEND_FRACTION;
     if (end - jdTT < width) {
       return correctCentaurBoundary(
-        view, bodyIndex, record, raw, record.index + 1, record.endTick, end - jdTT,
+        view, record, raw, record.index + 1, record.endTick, end - jdTT,
       );
     }
   }
   return raw;
 }
 
-function asteroidIcrfPosition(body, jdTT) {
-  const descriptor = checkedBody(body);
-  const year = checkedJulianDay(jdTT);
-  return descriptor.kind === 'stable'
-    ? stableIcrfPosition(descriptor.index, jdTT, year)
-    : centaurIcrfPosition(descriptor.index, jdTT);
+// Each named function captures just one table. The dynamic API reuses the
+// same functions so alternating between APIs never decodes a table twice.
+function heliocentric(table, evaluate, stable) {
+  let view;
+  return jdTT => {
+    const year = checkedJulianDay(jdTT);
+    view ??= decodeTable(table, stable);
+    return icrfEquatorialToJ2000Ecliptic(evaluate(view, jdTT, year));
+  };
 }
 
-/** Geometric heliocentric position in the library's fixed mean-J2000 ecliptic axes, in AU. */
+function fromEarth(asteroid, jdTT, accuracy) {
+  const earth = earthHeliocentricPosition(jdTT, accuracy);
+  return asteroid.map((coordinate, index) => coordinate - earth[index]);
+}
+
+export const ceresHeliocentricPosition = /* @__PURE__ */ heliocentric(
+  ceresTable, stableIcrfPosition, true,
+);
+export const ceresGeocentricPosition = (jdTT, accuracy = 'accurate') =>
+  fromEarth(ceresHeliocentricPosition(jdTT), jdTT, accuracy);
+
+export const pallasHeliocentricPosition = /* @__PURE__ */ heliocentric(
+  pallasTable, stableIcrfPosition, true,
+);
+export const pallasGeocentricPosition = (jdTT, accuracy = 'accurate') =>
+  fromEarth(pallasHeliocentricPosition(jdTT), jdTT, accuracy);
+
+export const junoHeliocentricPosition = /* @__PURE__ */ heliocentric(
+  junoTable, stableIcrfPosition, true,
+);
+export const junoGeocentricPosition = (jdTT, accuracy = 'accurate') =>
+  fromEarth(junoHeliocentricPosition(jdTT), jdTT, accuracy);
+
+export const vestaHeliocentricPosition = /* @__PURE__ */ heliocentric(
+  vestaTable, stableIcrfPosition, true,
+);
+export const vestaGeocentricPosition = (jdTT, accuracy = 'accurate') =>
+  fromEarth(vestaHeliocentricPosition(jdTT), jdTT, accuracy);
+
+export const erosHeliocentricPosition = /* @__PURE__ */ heliocentric(
+  erosTable, stableIcrfPosition, true,
+);
+export const erosGeocentricPosition = (jdTT, accuracy = 'accurate') =>
+  fromEarth(erosHeliocentricPosition(jdTT), jdTT, accuracy);
+
+export const lilith1181HeliocentricPosition = /* @__PURE__ */ heliocentric(
+  lilith1181Table, stableIcrfPosition, true,
+);
+export const lilith1181GeocentricPosition = (jdTT, accuracy = 'accurate') =>
+  fromEarth(lilith1181HeliocentricPosition(jdTT), jdTT, accuracy);
+
+export const chironHeliocentricPosition = /* @__PURE__ */ heliocentric(
+  chironTable, centaurIcrfPosition, false,
+);
+export const chironGeocentricPosition = (jdTT, accuracy = 'accurate') =>
+  fromEarth(chironHeliocentricPosition(jdTT), jdTT, accuracy);
+
+export const pholusHeliocentricPosition = /* @__PURE__ */ heliocentric(
+  pholusTable, centaurIcrfPosition, false,
+);
+export const pholusGeocentricPosition = (jdTT, accuracy = 'accurate') =>
+  fromEarth(pholusHeliocentricPosition(jdTT), jdTT, accuracy);
+
+export const nessusHeliocentricPosition = /* @__PURE__ */ heliocentric(
+  nessusTable, centaurIcrfPosition, false,
+);
+export const nessusGeocentricPosition = (jdTT, accuracy = 'accurate') =>
+  fromEarth(nessusHeliocentricPosition(jdTT), jdTT, accuracy);
+
+let positions;
+function positionRegistry() {
+  return positions ??= new Map([
+    [ASTEROID.CERES, ceresHeliocentricPosition],
+    [ASTEROID.PALLAS, pallasHeliocentricPosition],
+    [ASTEROID.JUNO, junoHeliocentricPosition],
+    [ASTEROID.VESTA, vestaHeliocentricPosition],
+    [ASTEROID.EROS, erosHeliocentricPosition],
+    [ASTEROID.LILITH_1181, lilith1181HeliocentricPosition],
+    [ASTEROID.CHIRON, chironHeliocentricPosition],
+    [ASTEROID.PHOLUS, pholusHeliocentricPosition],
+    [ASTEROID.NESSUS, nessusHeliocentricPosition],
+  ]);
+}
+
+/** Geometric heliocentric position in fixed mean-J2000 ecliptic axes, in AU. */
 export function asteroidHeliocentricPosition(body, jdTT) {
-  return icrfEquatorialToJ2000Ecliptic(asteroidIcrfPosition(body, jdTT));
+  const position = positionRegistry().get(body);
+  if (!position) throw new RangeError(`unknown lightweight asteroid: ${body}`);
+  return position(jdTT);
 }
 
 /** Geometric geocentric position in fixed mean-J2000 ecliptic axes, in AU. */
 export function asteroidGeocentricPosition(body, jdTT, accuracy = 'accurate') {
-  const asteroid = asteroidHeliocentricPosition(body, jdTT);
-  const earth = earthHeliocentricPosition(jdTT, accuracy);
-  return asteroid.map((coordinate, index) => coordinate - earth[index]);
+  return fromEarth(asteroidHeliocentricPosition(body, jdTT), jdTT, accuracy);
 }
 
 export const ASTEROID_MODEL_INFO = Object.freeze({

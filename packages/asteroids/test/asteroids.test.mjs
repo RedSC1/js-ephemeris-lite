@@ -1,3 +1,4 @@
+import * as api from '../src/asteroids.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -12,7 +13,7 @@ import { earthHeliocentricPosition } from 'js-ephemeris-lite/sun-moon';
 import {
   CENTAUR_ASTEROID_COUNTS,
   CENTAUR_ASTEROID_DATA_BASE64,
-} from '../src/asteroid-centaur-data.js';
+} from '../tools/input/asteroid-centaur-data.js';
 
 const AU_KM = 149597870.7;
 const REFERENCE = JSON.parse(readFileSync(
@@ -99,4 +100,22 @@ test('asteroid API validates names and supported dates', () => {
   assert.throws(() => asteroidHeliocentricPosition(ASTEROID.CERES, Number.NaN), TypeError);
   assert.throws(() => asteroidHeliocentricPosition(ASTEROID.CERES, 625294.9), RangeError);
   assert.throws(() => asteroidHeliocentricPosition(ASTEROID.CERES, 2816795.1), RangeError);
+});
+
+test('named and dynamic APIs agree across both endpoints and all Earth tiers', () => {
+  for (const body of Object.values(ASTEROID)) {
+    const name = body.replace('_', '');
+    const sun = api[name + 'HeliocentricPosition'];
+    const earth = api[name + 'GeocentricPosition'];
+    for (const t of [625295, 2451545, 2816795]) {
+      assert.deepEqual(sun(t), asteroidHeliocentricPosition(body, t));
+      for (const tier of ['fast', 'mid', 'accurate', undefined]) {
+        assert.deepEqual(earth(t, tier), asteroidGeocentricPosition(body, t, tier));
+      }
+    }
+    assert.throws(() => sun(625294), RangeError);
+    assert.throws(() => earth(2816796), RangeError);
+    assert.throws(() => sun(NaN), TypeError);
+    assert.throws(() => earth(2451545, 'invalid'), RangeError);
+  }
 });

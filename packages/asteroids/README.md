@@ -12,6 +12,19 @@ npm install js-ephemeris-lite asteroid-ephemeris-lite
 
 ## 使用
 
+只需要固定几颗时，使用具名函数，支持 Tree Shaking 的 ESM 打包器就能移除未使用的星表。
+
+```js
+import { erosHeliocentricPosition, chironGeocentricPosition } from 'asteroid-ephemeris-lite';
+
+const eros = erosHeliocentricPosition(2451545);
+const chiron = chironGeocentricPosition(2451545, 'mid');
+```
+
+以下每个前缀都提供 `HeliocentricPosition(jdTT)` 和 `GeocentricPosition(jdTT, accuracy?)`：`ceres`, `pallas`, `juno`, `vesta`, `eros`, `lilith1181`, `chiron`, `pholus`, `nessus`。
+
+运行时才确定天体时，请使用原通用接口。它会保留九张表，但每颗仅在首次调用时解码，并与具名接口共享缓存。按需打包不会缩小 npm 安装包。
+
 ```js
 import {
   ASTEROID,
@@ -40,19 +53,21 @@ const chironFromEarth = asteroidGeocentricPosition(ASTEROID.CHIRON, jdTT, 'accur
 
 六个中低偏心率对象使用分段轨道要素 Poisson 模型；三个半人马对象使用自适应分段的 Cartesian Chebyshev 模型。后者直接以三维位置误差选段，不再只按地心方向误差筛选。
 
-下表是独立跨年代样本相对离线基准向量的观测结果，不是对任意时刻的严格上界。公开的 `ASTEROID_MODEL_INFO.positionErrorBudgetKm` 使用更保守的回归阈值。
+前六颗按轨道要素分别量化，长期项使用更细步长；三颗半人马的坐标系数使用 32 km 步长。步长不代表位置误差上限。分段边界、频率不变。
+
+下表是九颗合计 1,207,800 个日心样本（分段附近及较短的 JPL 区间额外采样，官方与积分延长数据来源见下文）相对离线基准向量的观测结果，不是对任意时刻的严格上界。公开的 `ASTEROID_MODEL_INFO.positionErrorBudgetKm` 使用更保守的回归阈值。
 
 | 对象 | 三维位置 RMS | 三维位置最大值 | 方向最大值 |
 | --- | ---: | ---: | ---: |
-| Ceres | 14,835 km | 50,379 km | 26.94″ |
-| Pallas | 24,994 km | 98,847 km | 72.48″ |
-| Juno | 46,907 km | 232,321 km | 158.24″ |
-| Vesta | 13,181 km | 34,484 km | 21.77″ |
-| Eros | 19,662 km | 95,804 km | 113.08″ |
-| 1181 Lilith | 7,649 km | 44,878 km | 26.75″ |
-| Chiron | 557 km | 2,185 km | 0.31″ |
-| Pholus | 590 km | 3,665 km | 0.48″ |
-| Nessus | 496 km | 915 km | 0.09″ |
+| Ceres | 14,772 km | 59,372 km | 32.090″ |
+| Pallas | 25,481 km | 164,307 km | 129.428″ |
+| Juno | 46,987 km | 252,740 km | 172.564″ |
+| Vesta | 13,321 km | 40,466 km | 24.223″ |
+| Eros | 20,578 km | 102,249 km | 123.671″ |
+| 1181 Lilith | 7,380 km | 45,166 km | 27.886″ |
+| Chiron | 613 km | 4,496 km | 0.520″ |
+| Pholus | 612 km | 5,039 km | 0.592″ |
+| Nessus | 537 km | 1,370 km | 0.108″ |
 
 这些模型适合体积受限应用中的近似位置、可视化和候选事件筛选。测量归算、掩星预报、航天器导航或需要公里级保证的工作，应直接使用覆盖相应年代的 JPL SPK 或其他经过验证的数值星历。
 
