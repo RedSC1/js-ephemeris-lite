@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Lazily index Traditional Chinese phrases and catalogs in huangli-lite. Allow bundlers to drop unused almanac tables and Ziwei rules for named imports.
+
+- Pack asteroid elements and centaur coordinates per body. Add tree-shakable named heliocentric and geocentric functions alongside the existing dynamic API.
+
 - Tree-shake unused planetary tables for named heliocentric helpers and root sidereal time / sky constants. Delta-code frequency indices without changing quantized values.
 - Pack historical calendar corrections as ternary strings and encode the lunar and near-epoch Pluto integer tables losslessly.
 - **Breaking:** move all Chinese era exports (including types and constants) from the root to the existing `js-ephemeris-lite/chinese-era` entry. Calendar conversion stays at the root.

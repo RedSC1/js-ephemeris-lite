@@ -5,6 +5,23 @@ import { createHash } from 'node:crypto';
 import { evaluateAlmanacRules, ALMANAC_GODS, ALMANAC_ACTIVITIES, ACTIVITY_MASKS } from '../src/rules.js';
 import { BitSet } from '../src/bitset.js';
 import { DATA } from '../src/data.js';
+import { PHRASE_SOURCES, ZH_HANT_CHARACTERS } from '../src/zh-hant-data.js';
+import { getAlmanacActivityCatalog, getAlmanacGodCatalog, localizeHuangliText } from 'huangli-lite';
+
+test('compact traditional dictionary reproduces the original ordered pairs and frozen catalogs', () => {
+  const phrases = PHRASE_SOURCES.split('|').map(s => [s, localizeHuangliText(s, 'zh-Hant')]);
+  const snapshot = JSON.stringify([ZH_HANT_CHARACTERS, phrases]);
+  assert.equal(createHash('sha256').update(snapshot).digest('hex'),
+    'aeb9b7e0d9d08a824a626b48297723a1be2d3f00e74c0d5dc7f2dc55048c9401');
+  for (const catalog of [getAlmanacActivityCatalog, getAlmanacGodCatalog]) {
+    const items = catalog('zh-Hant');
+    assert.equal(items, catalog('zh-Hant'));
+    assert.ok(Object.isFrozen(items) && items.every(Object.isFrozen));
+    assert.deepEqual(items, catalog().map(item => ({
+      ...item, label: localizeHuangliText(item.label, 'zh-Hant'),
+    })));
+  }
+});
 
 const fixture = JSON.parse(readFileSync(new URL('./fixtures/rules-dart.json', import.meta.url)));
 const signature = x => [x.godIds, [...x.suitableIds].sort((a,b)=>a-b), [...x.tabooIds].sort((a,b)=>a-b), x.thingLevel];

@@ -7,21 +7,25 @@ import { HUANGLI_LOCALE, localizeHuangliText, localizeHuangliTexts, validateHuan
 export const ALMANAC_GODS = deepFreeze(DATA.gods.map(([key, label], index) => ({ key, label, index, auspicious: DATA.angelMask.includes(index) })));
 export const ALMANAC_ACTIVITIES = deepFreeze(DATA.activities.map(([key, label], index) => ({ key, label, index })));
 export const ACTIVITY_MASKS = DATA.activityMasks;
-export const ALMANAC_RULE_INFO = Object.freeze({
-  source: 'cnlunar + huangli-lite adaptations', gods: 171, activities: 98,
-  convention: 'Source rule behavior retained; not an independently verified historical standard.',
-  monthIndex: '0=子, 11=亥; individual legacy H-rule offsets are retained pending a separate source audit.',
-});
+export { ALMANAC_RULE_INFO } from './rule-info.js';
 
-const TRADITIONAL_GODS = deepFreeze(ALMANAC_GODS.map(item => ({ ...item, label: localizeHuangliText(item.label, HUANGLI_LOCALE.TRADITIONAL) })));
-const TRADITIONAL_ACTIVITIES = deepFreeze(ALMANAC_ACTIVITIES.map(item => ({ ...item, label: localizeHuangliText(item.label, HUANGLI_LOCALE.TRADITIONAL) })));
+function traditionalCatalog(items) {
+  return deepFreeze(items.map(item => ({
+    ...item, label: localizeHuangliText(item.label, HUANGLI_LOCALE.TRADITIONAL),
+  })));
+}
+
+let traditionalGods;
+let traditionalActivities;
 
 export function getAlmanacGodCatalog(locale = HUANGLI_LOCALE.SIMPLIFIED) {
-  return validateHuangliLocale(locale) === HUANGLI_LOCALE.TRADITIONAL ? TRADITIONAL_GODS : ALMANAC_GODS;
+  if (validateHuangliLocale(locale) !== HUANGLI_LOCALE.TRADITIONAL) return ALMANAC_GODS;
+  return traditionalGods ??= traditionalCatalog(ALMANAC_GODS);
 }
 
 export function getAlmanacActivityCatalog(locale = HUANGLI_LOCALE.SIMPLIFIED) {
-  return validateHuangliLocale(locale) === HUANGLI_LOCALE.TRADITIONAL ? TRADITIONAL_ACTIVITIES : ALMANAC_ACTIVITIES;
+  if (validateHuangliLocale(locale) !== HUANGLI_LOCALE.TRADITIONAL) return ALMANAC_ACTIVITIES;
+  return traditionalActivities ??= traditionalCatalog(ALMANAC_ACTIVITIES);
 }
 
 function inputs(input) {

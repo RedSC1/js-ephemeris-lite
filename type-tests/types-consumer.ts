@@ -42,6 +42,8 @@ import {
 import { moonHeliocentricState } from 'js-ephemeris-lite/ephemeris';
 import {
   ASTEROID,
+  erosHeliocentricPosition,
+  lilith1181GeocentricPosition,
   asteroidGeocentricPosition,
   asteroidHeliocentricPosition,
   type Asteroid,
@@ -61,7 +63,9 @@ void [starPosition, starState];
 const asteroid: Asteroid = ASTEROID.CHIRON;
 const asteroidHeliocentric: EphemerisVector3 = asteroidHeliocentricPosition(asteroid, 2451545);
 const asteroidGeocentric: EphemerisVector3 = asteroidGeocentricPosition(ASTEROID.CERES, 2451545, 'mid');
-void [asteroidHeliocentric, asteroidGeocentric];
+const eros: EphemerisVector3 = erosHeliocentricPosition(2451545);
+const lilith: EphemerisVector3 = lilith1181GeocentricPosition(2451545, 'mid');
+void [asteroidHeliocentric, asteroidGeocentric, eros, lilith];
 const solarEclipses: SolarEclipseEvent[] = searchSolarEclipses(
   new Date('2024-01-01T00:00:00Z'), new Date('2025-01-01T00:00:00Z'),
 );

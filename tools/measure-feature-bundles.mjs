@@ -37,4 +37,42 @@ for (const [name, body] of singles) {
   const bytes = result.outputFiles[0].contents;
   results[name] = { bytes: bytes.length, gzipBytes: gzipSync(bytes).length, inputs };
 }
+// Asteroid helpers must not pull in the dispatcher or another body's data.
+const minorBodies = ['ceres', 'pallas', 'juno', 'vesta', 'eros', 'lilith_1181', 'chiron', 'pholus', 'nessus'];
+for (const body of minorBodies) {
+  for (const center of ['Helio', 'Geo']) {
+    const name = body.replace('_', '') + center + 'centricPosition';
+    const result = await build({
+      stdin: { contents: 'export { ' + name + ' } from "asteroid-ephemeris-lite"', resolveDir: root },
+      absWorkingDir: root, bundle: true, minify: true, format: 'esm', write: false, metafile: true,
+    });
+    const emitted = Object.values(result.metafile.outputs)[0].inputs;
+    const inputs = Object.keys(emitted).filter(file =>
+      emitted[file].bytesInOutput && file.includes('asteroids/src/generated/'));
+    if (inputs.length !== 1 || !inputs[0].endsWith('/' + body + '.js') ||
+        Boolean(emitted['src/earth-series.js']?.bytesInOutput) !== (center === 'Geo')) {
+      throw new Error(name + ': unexpected tables: ' + inputs.join(', '));
+    }
+    const bytes = result.outputFiles[0].contents;
+    results[name] = { bytes: bytes.length, gzipBytes: gzipSync(bytes).length, inputs };
+  }
+}
+// Metadata and star lookups should not bundle rule tables or Han dictionaries.
+for (const [pkg, name] of [
+  ['huangli-lite', 'HUANGLI_LOCALE'], ['huangli-lite', 'ALMANAC_RULE_INFO'],
+  ['ziwei-lite', 'STAR_CATALOG'], ['ziwei-lite', 'getStar'],
+]) {
+  const result = await build({
+    stdin: { contents: `export { ${name} } from "${pkg}"`, resolveDir: root },
+    absWorkingDir: root, bundle: true, minify: true, format: 'esm', write: false, metafile: true,
+  });
+  const emitted = Object.values(result.metafile.outputs)[0].inputs;
+  const inputs = Object.keys(emitted).filter(file => emitted[file].bytesInOutput);
+  const bytes = result.outputFiles[0].contents;
+  // Ziwei stars and rules share one generated module; distinguish by emitted size.
+  if (bytes.length > (pkg === 'ziwei-lite' ? 12000 : 1024)) {
+    throw new Error(name + ': unexpected bundle size: ' + bytes.length);
+  }
+  results[name] = { bytes: bytes.length, gzipBytes: gzipSync(bytes).length, inputs };
+}
 console.log(JSON.stringify({ esbuild: version, results }, null, 2));
