@@ -55,9 +55,20 @@ catalog.find('角宿一');     // 中文星名
 模型限制见主仓库的
 [`docs/fixed-stars.md`](https://github.com/RedSC1/js-ephemeris-lite/blob/main/docs/fixed-stars.md)。
 
-Node.js 入口从随包文件读取数据；浏览器入口通过相对于模块的 URL 加载同一文件。
-也可以使用 `LITE_STAR_CATALOG_URL` 或 `loadLiteStarCatalogBytes()` 取得文件位置或
-原始字节。
+Node.js 直接读取原表。支持 `DecompressionStream` 的浏览器默认只请求
+`stars-bright-v5.tsp1.gz`（约 202 KiB），其他浏览器请求原表。
+`loadLiteStarCatalogBytes()` 始终返回完整 TSC1；`LITE_STAR_CATALOG_URL`
+和 `star-catalog-lite/catalog.tsc1` 仍指向原始文件。两份资源均随 npm 包发布，
+减少的是浏览器下载量，不是 npm 安装体积。自行部署时请复制两个资源，勿重复 gzip。
+
+### 重新生成
+
+在源码的 `packages/star-catalog` 下运行 `npm run generate`。
+TSP1 是 bright-v5 专用传输编码：恒星记录按字节列重排，别名按字符串偏移差分，
+还原时重算哈希并排序。生成器校验原始 SHA-256 和逐字节往返结果。
+可通过 `PACKED_STAR_CATALOG_URL` 或 `star-catalog-lite/catalog.tsp1.gz`
+取得压缩文件；手动解开 gzip 后调用 `unpackLiteStarCatalogBytes(bytes)`。
+解码时校验 Adler-32，损坏会抛错，不会再请求原表。
 
 ## 内容
 
