@@ -1,6 +1,9 @@
 import type { Tsc1Catalog } from 'js-ephemeris-lite/fixed-stars';
 
 export const LITE_STAR_CATALOG_URL: URL;
+export const PACKED_STAR_CATALOG_URL: URL;
+/** Restores TSC1 from TSP1 after transport decompression. */
+export function unpackLiteStarCatalogBytes(bytes: Uint8Array): Uint8Array;
 export const LITE_STAR_CATALOG_INFO: Readonly<{
   format: 'TSC1';
   version: 1;

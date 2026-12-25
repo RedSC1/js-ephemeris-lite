@@ -16,6 +16,7 @@
       "default": "./src/browser.js"
     },
     "./catalog.tsc1": "./data/stars-bright-v5.tsc1",
+    "./catalog.tsp1.gz": "./data/stars-bright-v5.tsp1.gz",
     "./package.json": "./package.json"
   },
   "files": [
@@ -45,6 +46,7 @@
     "js-ephemeris-lite": "^1.3.1"
   },
   "scripts": {
+    "generate": "node scripts/pack.mjs",
     "test": "node --test test/*.test.mjs",
     "prepack": "npm test"
   },
