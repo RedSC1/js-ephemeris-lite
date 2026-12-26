@@ -3,10 +3,11 @@ import { gzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { parseTsc1Catalog } from 'js-ephemeris-lite/fixed-stars';
-import { LITE_STAR_CATALOG_URL, LITE_STAR_CATALOG_INFO } from '../src/catalog.js';
+import { PACKED_STAR_CATALOG_URL, LITE_STAR_CATALOG_INFO } from '../src/catalog.js';
 import { layout, checksum, unpackLiteStarCatalogBytes } from '../src/packed.js';
 
-const raw = await readFile(LITE_STAR_CATALOG_URL);
+// Source-only generator input, not a public package asset.
+const raw = await readFile(new URL('../data/stars-bright-v5.tsc1', import.meta.url));
 assert.equal(createHash('sha256').update(raw).digest('hex'), LITE_STAR_CATALOG_INFO.sha256);
 const { stars, aliases, header, size } = layout;
 const cat = parseTsc1Catalog(raw);
@@ -37,4 +38,4 @@ for (let i = 0; i < aliases; i++) {
 raw.copy(out, p + aliases * 8, cat.stringTableOffset);
 out.writeUInt32LE(checksum(raw), out.length - 4);
 assert(raw.equals(unpackLiteStarCatalogBytes(out)));
-await writeFile(new URL('../data/stars-bright-v5.tsp1.gz', import.meta.url), gzipSync(out, { level: 9 }));
+await writeFile(PACKED_STAR_CATALOG_URL, gzipSync(out, { level: 9 }));

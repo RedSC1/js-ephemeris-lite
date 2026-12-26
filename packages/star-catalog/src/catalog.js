@@ -1,5 +1,5 @@
-export const LITE_STAR_CATALOG_URL = new URL('../data/stars-bright-v5.tsc1', import.meta.url);
 export const PACKED_STAR_CATALOG_URL = new URL('../data/stars-bright-v5.tsp1.gz', import.meta.url);
+export const LITE_STAR_CATALOG_URL = PACKED_STAR_CATALOG_URL;
 export const LITE_STAR_CATALOG_INFO = Object.freeze({
   format: 'TSC1',
   version: 1,

@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 1.4.0
+
+- star-catalog-lite ships only lossless TSP1 gzip data. Node and browser loaders restore TSC1. Direct asset change: catalog.tsc1 is no longer exported and LITE_STAR_CATALOG_URL points to compressed data. Use loadLiteStarCatalogBytes() for raw TSC1.
+- Mark unused BaZi rule and Shen Sha constants as removable for named imports. Calculation APIs are unchanged.
 
 - Lazily index Traditional Chinese phrases and catalogs in huangli-lite. Allow bundlers to drop unused almanac tables and Ziwei rules for named imports.
 
