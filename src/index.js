@@ -10,6 +10,7 @@ export * from './orbital-events.js';
 export * from './phenomena.js';
 export * from './calendar-events.js';
 export * from './chinese-calendar.js';
+export * from './chinese-era.js';
 export * from './coordinates.js';
 export * from './ephemeris.js';
 export * from './eclipses.js';

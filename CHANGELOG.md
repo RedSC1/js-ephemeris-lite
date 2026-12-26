@@ -8,7 +8,7 @@
 
 - Tree-shake unused planetary tables for named heliocentric helpers and root sidereal time / sky constants. Delta-code frequency indices without changing quantized values.
 - Pack historical calendar corrections as ternary strings and encode the lunar and near-epoch Pluto integer tables losslessly.
-- **Breaking:** move all Chinese era exports (including types and constants) from the root to the existing `js-ephemeris-lite/chinese-era` entry. Calendar conversion stays at the root.
+- Preserve Chinese era exports at both the root and `js-ephemeris-lite/chinese-era` while allowing unused era tables to be tree-shaken.
 - Decode compact per-body planetary coefficients and reconstruct lunar phases at module initialization. Preserve the three accuracy tiers and term order; numerical results need not be bit-identical.
 - Store historical era boundaries losslessly as day numbers and durations where possible.
 

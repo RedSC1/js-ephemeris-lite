@@ -81,7 +81,8 @@ text += '\n' + unpackEra.toString().replaceAll('\r\n', '\n') + '\n';
 for (const [key, rows] of Object.entries(await import(era))) {
   const encoded = JSON.stringify(rows.map(packEra));
   assert.deepEqual(JSON.parse(encoded).map(unpackEra), rows);
-  text += 'export const ' + key + ' = Object.freeze(' + encoded + '.map(unpackEra));\n';
+  // Include the map call in the pure expression so unused root re-exports can disappear.
+  text += 'export const ' + key + ' = /* @__PURE__ */ (() => Object.freeze(' + encoded + '.map(unpackEra)))();\n';
 }
 generate('generated/chinese-era-data.js', text);
 for (const [target, content] of outputs) {

@@ -1,4 +1,7 @@
 import {
+  type ChineseEraName,
+  getChineseEraNames,
+  MODERN_CHINA_ERA_START_JD,
   CALENDAR_MODE,
   PILLAR_HISTORICAL_MODE,
   RAT_HOUR_MODE,
@@ -39,6 +42,8 @@ import {
   type SolarRiseSetResult,
   type SolarClock,
 } from 'js-ephemeris-lite';
+const eras: readonly ChineseEraName[] = getChineseEraNames(MODERN_CHINA_ERA_START_JD);
+void eras;
 import { moonHeliocentricState } from 'js-ephemeris-lite/ephemeris';
 import {
   ASTEROID,

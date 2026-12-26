@@ -22,10 +22,10 @@ const ERA_CALENDAR_OPTIONS = Object.freeze({
   utcOffsetMinutes:CHINA_OFFSET_MINUTES,
 });
 const LUNAR_YEAR_START_CACHE = new Map();
-const ALL_CHINESE_ERA_RECORDS = Object.freeze([
+const ALL_CHINESE_ERA_RECORDS = /* @__PURE__ */ (() => Object.freeze([
   ...CHINESE_ERA_RECORDS,
   ...MANAKAI_SUPPLEMENTAL_ERA_RECORDS,
-]);
+]))();
 
 // Shou Xing splits Ying Zheng's record when his public title changes from
 // king to First Emperor, but its carried-year field is zero on both rows.
@@ -67,7 +67,9 @@ function rulerLineKey(record) {
 // the previous era's exact exclusive end or the next era's exact start. This
 // does not guess a calendar date; it states that two consecutive era names of
 // the same polity and ruler hand off at the already sourced boundary.
-const ADJACENT_TRANSITION_BOUNDARIES = (() => {
+let adjacentTransitions;
+function transitionBoundaries() {
+  if (adjacentTransitions) return adjacentTransitions;
   const groups = new Map();
   for (const record of ALL_CHINESE_ERA_RECORDS) {
     const key = rulerLineKey(record);
@@ -85,8 +87,9 @@ const ADJACENT_TRANSITION_BOUNDARIES = (() => {
       }));
     }
   }
+  adjacentTransitions = result;
   return result;
-})();
+}
 
 /** 1949-01-01 00:00:00 at UTC+8, represented as a UT Julian Day. */
 export const MODERN_CHINA_ERA_START_JD = 2432917.1666666665;
@@ -199,7 +202,7 @@ export function getChineseEraNames(value) {
     const rawManakaiBoundary = Array.isArray(boundaryData?.manakai)
       ? boundaryData.manakai
       : null;
-    const adjacentBoundary = ADJACENT_TRANSITION_BOUNDARIES.get(record);
+    const adjacentBoundary = transitionBoundaries().get(record);
     const hasExactManakaiStart = Number.isFinite(rawManakaiBoundary?.[0]);
     const hasExactManakaiEnd = Number.isFinite(rawManakaiBoundary?.[1]);
     const hasAdjacentStart = !hasExactManakaiStart && Number.isFinite(adjacentBoundary?.start);

@@ -8,7 +8,7 @@ import {
 } from 'js-ephemeris-lite';
 import { GENDER, type Gender } from './constants.js';
 
-export const SHEN_SHA = Object.freeze({
+export const SHEN_SHA = /* @__PURE__ */ Object.freeze({
   TIAN_YI_GUI_REN: 0, YI_MA: 1, XIAN_CHI_TAO_HUA: 2, HONG_LUAN: 3,
   TIAN_XI: 4, YANG_REN: 5, FEI_REN: 6, FU_XING_GUI_REN: 7,
   ZAI_SHA: 8, JIE_SHA: 9, WANG_SHEN: 10, KONG_WANG: 11,
@@ -31,7 +31,7 @@ export const SHEN_SHA = Object.freeze({
 export type ShenShaId = typeof SHEN_SHA[keyof typeof SHEN_SHA];
 export type ShenShaBitset = bigint;
 
-export const SHEN_SHA_NAMES = Object.freeze([
+export const SHEN_SHA_NAMES = /* @__PURE__ */ Object.freeze([
   '天乙贵人', '驿马', '咸池（桃花）', '红鸾', '天喜', '羊刃', '飞刃', '福星贵人',
   '灾煞', '劫煞', '亡神', '空亡', '天厨贵人（本旬）', '天厨贵人', '德秀贵人', '天医',
   '血刃', '月德合', '勾煞', '绞煞', '元辰', '孤辰', '寡宿', '红艳煞', '金舆', '金神',
@@ -42,7 +42,7 @@ export const SHEN_SHA_NAMES = Object.freeze([
   '日干学堂', '日干词馆', '正学堂', '正词馆', '官贵学堂', '官贵词馆', '官星学堂', '学堂会贵',
 ] as const);
 
-export const SHEN_SHA_TARGET = Object.freeze({
+export const SHEN_SHA_TARGET = /* @__PURE__ */ Object.freeze({
   YEAR: 0, MONTH: 1, DAY: 2, HOUR: 3, MING_GONG: 4, SHEN_GONG: 5,
   TAI_YUAN: 6, TAI_XI: 7, DA_YUN: 8, FLOW_YEAR: 9, FLOW_MONTH: 10,
   FLOW_DAY: 11, FLOW_HOUR: 12,
@@ -317,4 +317,4 @@ export function collectNatalShenSha(
   });
 }
 
-export const SHEN_SHA_INFO = Object.freeze({ stableIdCount: 66, representation: 'bigint bitset' });
+export const SHEN_SHA_INFO = /* @__PURE__ */ Object.freeze({ stableIdCount: 66, representation: 'bigint bitset' });

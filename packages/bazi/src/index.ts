@@ -9,7 +9,7 @@ export * from './rules.js';
 export * from './shen-sha.js';
 export * from './shen-sha-catalog.js';
 
-export const BAZI_LITE_INFO = Object.freeze({
+export const BAZI_LITE_INFO = /* @__PURE__ */ Object.freeze({
   status: 'rule core available',
   corePackage: 'js-ephemeris-lite',
   pillarEncoding: 'uint8-compatible: high nibble=stem, low nibble=branch',

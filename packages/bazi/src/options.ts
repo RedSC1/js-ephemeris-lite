@@ -25,7 +25,7 @@ import {
 } from './constants.js';
 import type { DaYunOptions, QiYunOptions } from './fortune.js';
 
-export const BAZI_CLOCK_MODE = Object.freeze({
+export const BAZI_CLOCK_MODE = /* @__PURE__ */ Object.freeze({
   CIVIL: 'civil',
   MEAN_SOLAR: 'mean-solar',
   TRUE_SOLAR: 'true-solar',

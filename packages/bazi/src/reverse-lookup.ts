@@ -30,15 +30,15 @@ import {
 
 const SECONDS_PER_DAY = 86_400;
 const CHINA_OFFSET_DAYS = 480 / 1440;
-const MONTH_START_JIE_INDICES = Object.freeze([21, 23, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19]);
-const SOLAR_TERM_NAMES_FROM_WINTER_SOLSTICE = Object.freeze([
+const MONTH_START_JIE_INDICES = /* @__PURE__ */ Object.freeze([21, 23, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19]);
+const SOLAR_TERM_NAMES_FROM_WINTER_SOLSTICE = /* @__PURE__ */ Object.freeze([
   '冬至', '小寒', '大寒', '立春', '雨水', '惊蛰',
   '春分', '清明', '谷雨', '立夏', '小满', '芒种',
   '夏至', '小暑', '大暑', '立秋', '处暑', '白露',
   '秋分', '寒露', '霜降', '立冬', '小雪', '大雪',
 ]);
 
-export const BAZI_DATE_PHASE = Object.freeze({
+export const BAZI_DATE_PHASE = /* @__PURE__ */ Object.freeze({
   NORMAL: 'normal',
   BEFORE_JIE: 'before-jie',
   AFTER_JIE: 'after-jie',
