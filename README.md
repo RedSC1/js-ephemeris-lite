@@ -102,7 +102,7 @@ npm run demo:fixed-stars -- 角宿一 2460000.5
 - 完整 TSC1 v1 恒星表读取、别名查询、三维空间运动传播和恒星视位置；默认亮星数据由可选的 `star-catalog-lite` 提供。
 - 九颗小行星及半人马小行星的长时间范围几何位置，由可选的 `asteroid-ephemeris-lite` 包提供。
 - 二十四节气、七十二候、朔与指定月相求解。
-- 阴阳历互转、闰月和中国历史历法仍从根入口使用。历史纪年需改用 `import { getChineseEraNames } from 'js-ephemeris-lite/chinese-era'`，相关常量和类型也从该子入口导入，无需另装包。
+- 阴阳历互转、闰月和中国历史历法可从根入口使用。历史纪年函数、常量和类型既可从根入口导入，也可从 `js-ephemeris-lite/chinese-era` 单独导入。支持 Tree Shaking 的打包器可移除未使用的纪年表。
 - 年月日时干支、三种晚子时规则、地方平太阳时与真太阳时。
 - 太阳高度、日出日落及极昼极夜判断。
 - 面向应用的[日月食查询接口](./docs/eclipse-search.md)，接受常规日期和角度制

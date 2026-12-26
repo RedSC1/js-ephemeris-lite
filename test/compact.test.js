@@ -10,9 +10,9 @@ import * as original from '../scripts/series-input/chinese-era-data.js';
 import * as moon from '../src/moon-series.js';
 import * as reference from '../scripts/series-input/moon-series.js';
 
-test('historical era data is opt-in and round-trips without rounding', () => {
+test('root and subpath share the same lossless historical era exports', () => {
   assert.equal(typeof era.getChineseEraNames, 'function');
-  for (const key of Object.keys(era)) assert.equal(key in core, false, key);
+  for (const key of Object.keys(era)) assert.equal(core[key], era[key], key);
   assert.deepEqual({ ...records }, { ...original });
 });
 

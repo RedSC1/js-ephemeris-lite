@@ -11,30 +11,30 @@ import {
   type WuxingId,
 } from './constants.js';
 
-const HIDDEN_STEMS: readonly (readonly number[])[] = Object.freeze([
+const HIDDEN_STEMS: readonly (readonly number[])[] = /* @__PURE__ */ Object.freeze([
   [9], [5, 9, 7], [0, 2, 4], [1], [4, 1, 9], [2, 6, 4],
   [3, 5], [5, 3, 1], [6, 8, 4], [7], [4, 7, 3], [8, 0],
 ].map((stems) => Object.freeze(stems)));
 const STEM_COMBINATION_PARTNER = [5, 6, 7, 8, 9, 0, 1, 2, 3, 4] as const;
 const STEM_COMBINATION_ELEMENT = [3, 2, 0, 1, 4, 3, 2, 0, 1, 4] as const;
 const STEM_CLASH_PARTNER = [6, 7, 8, 9, -1, -1, 0, 1, 2, 3] as const;
-export const BRANCH_COMBINATION_PARTNER = Object.freeze([1, 0, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2] as const);
+export const BRANCH_COMBINATION_PARTNER = /* @__PURE__ */ Object.freeze([1, 0, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2] as const);
 const BRANCH_COMBINATION_ELEMENT = [3, 3, 1, 4, 2, 0, 3, 3, 0, 2, 4, 1] as const;
 const BRANCH_CLASH_PARTNER = [6, 7, 8, 9, 10, 11, 0, 1, 2, 3, 4, 5] as const;
 const BRANCH_HARM_PARTNER = [7, 6, 5, 4, 3, 2, 1, 0, 11, 10, 9, 8] as const;
 const BRANCH_DESTRUCTION_PARTNER = [9, 4, 11, 6, 1, 8, 3, 10, 5, 0, 7, 2] as const;
 const BRANCH_SEVERANCE_PARTNER = [5, -1, 9, 8, -1, 0, 11, -1, 3, 2, -1, 6] as const;
 const BRANCH_HIDDEN_COMBINATION_PARTNER = [5, 2, 1, 8, -1, 0, 11, -1, 3, -1, -1, 6] as const;
-export const BRANCH_TRIPLE_COMBINATION: readonly (readonly number[])[] = Object.freeze(
+export const BRANCH_TRIPLE_COMBINATION: readonly (readonly number[])[] = /* @__PURE__ */ Object.freeze(
   [[8, 0, 4], [11, 3, 7], [2, 6, 10], [5, 9, 1]].map((group) => Object.freeze(group)),
 );
-export const BRANCH_TRIPLE_DIRECTION: readonly (readonly number[])[] = Object.freeze(
+export const BRANCH_TRIPLE_DIRECTION: readonly (readonly number[])[] = /* @__PURE__ */ Object.freeze(
   [[11, 0, 1], [2, 3, 4], [5, 6, 7], [8, 9, 10]].map((group) => Object.freeze(group)),
 );
-export const BRANCH_TRIPLE_PUNISHMENT: readonly (readonly number[])[] = Object.freeze(
+export const BRANCH_TRIPLE_PUNISHMENT: readonly (readonly number[])[] = /* @__PURE__ */ Object.freeze(
   [[2, 5, 8], [1, 10, 7]].map((group) => Object.freeze(group)),
 );
-export const TRIPLE_ELEMENT = Object.freeze([0, 1, 4, 2] as const);
+export const TRIPLE_ELEMENT = /* @__PURE__ */ Object.freeze([0, 1, 4, 2] as const);
 const LIFE_STAGE_START = [11, 6, 2, 9, 2, 9, 5, 0, 8, 3] as const;
 
 export interface RelationFlags {
@@ -194,7 +194,7 @@ export function calculateExtraPillars(
   });
 }
 
-export const BAZI_RULE_INFO = Object.freeze({
+export const BAZI_RULE_INFO = /* @__PURE__ */ Object.freeze({
   packedPillar: 'high nibble=stem, low nibble=branch',
   invalidId: INVALID_ID,
   hiddenStemCapacity: 3,
