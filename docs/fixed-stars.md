@@ -30,6 +30,9 @@ npm run demo:fixed-stars -- 角宿一 2460000.5
 
 ## TSC1 兼容性
 
+从 1.4.0 起，`star-catalog-lite` 仅分发 `catalog.tsp1.gz`，不再导出 `catalog.tsc1`。
+如需标准 TSC1 字节，请调用 `await loadLiteStarCatalogBytes()`，不要直接解析资源 URL 指向的压缩文件。
+
 `parseTsc1Catalog()` 接受 `ArrayBuffer`、`SharedArrayBuffer` 或 `Uint8Array`，
 并校验：
 

@@ -4,6 +4,8 @@
 
 `asteroid-ephemeris-lite` is the optional minor-body ephemeris package for `js-ephemeris-lite`. It provides heliocentric and geocentric geometric positions for nine minor bodies in fixed mean-J2000 ecliptic axes. The functions return three-dimensional AU vectors for general geometric use; the models are not longitude-only or astrology-specific.
 
+**1.4.0** — Pack nine minor bodies individually with mixed quantization. Named functions allow tree shaking; the dynamic API remains available. Results may differ slightly from previous versions.
+
 ## Installation
 
 ```sh

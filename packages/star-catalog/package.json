@@ -1,6 +1,6 @@
 {
   "name": "star-catalog-lite",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "description": "TSC1 bright-star catalog with complete Chinese-asterism and western-zodiac line coverage",
   "type": "module",
   "license": "Apache-2.0",
@@ -15,12 +15,12 @@
       "node": "./src/node.js",
       "default": "./src/browser.js"
     },
-    "./catalog.tsc1": "./data/stars-bright-v5.tsc1",
     "./catalog.tsp1.gz": "./data/stars-bright-v5.tsp1.gz",
     "./package.json": "./package.json"
   },
   "files": [
-    "data",
+    "CHANGELOG.md",
+    "data/stars-bright-v5.tsp1.gz",
     "src",
     "README.md",
     "LICENSE",
@@ -43,7 +43,7 @@
   },
   "homepage": "https://github.com/RedSC1/js-ephemeris-lite/tree/main/packages/star-catalog#readme",
   "dependencies": {
-    "js-ephemeris-lite": "^1.3.1"
+    "js-ephemeris-lite": "^1.4.0"
   },
   "scripts": {
     "generate": "node scripts/pack.mjs",

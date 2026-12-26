@@ -1,8 +1,10 @@
 # star-catalog-lite
 
-`js-ephemeris-lite` 的可选亮星数据包。它原样携带 C++ Taiyin 生成的
+`js-ephemeris-lite` 的可选亮星数据包。它无损压缩了 C++ Taiyin 生成的
 TSC1 v1 lite 星表，包含 2,057 条恒星/特殊方向记录和 12,242 个可搜索别名；
 没有在 JS 包中再次筛选、删减或重建星表。
+
+**1.4.0** — npm 只分发一份压缩表。两个加载函数用法不变；直接引用原始文件的应用需要迁移。
 
 ## 安装
 
@@ -48,18 +50,22 @@ catalog.find('角宿一');     // 中文星名
 | --- | --- |
 | `loadLiteStarCatalog()` | 加载并解析随包 TSC1 表 |
 | `loadLiteStarCatalogBytes()` | 只取得原始二进制字节 |
-| `LITE_STAR_CATALOG_URL` | 取得 Node.js 文件 URL 或浏览器资源 URL |
-| `LITE_STAR_CATALOG_INFO` | 查看数量、大小和 SHA-256 等固定元数据 |
+| `LITE_STAR_CATALOG_URL`、`PACKED_STAR_CATALOG_URL` | 同一份压缩资源的 URL |
+| `LITE_STAR_CATALOG_INFO` | 还原后 TSC1 的记录数、大小和 SHA-256 |
 
 恒星位置计算 API 位于 `js-ephemeris-lite/fixed-stars`。格式细节、参考系、单位和
 模型限制见主仓库的
 [`docs/fixed-stars.md`](https://github.com/RedSC1/js-ephemeris-lite/blob/main/docs/fixed-stars.md)。
 
-Node.js 直接读取原表。支持 `DecompressionStream` 的浏览器默认只请求
-`stars-bright-v5.tsp1.gz`（约 202 KiB），其他浏览器请求原表。
-`loadLiteStarCatalogBytes()` 始终返回完整 TSC1；`LITE_STAR_CATALOG_URL`
-和 `star-catalog-lite/catalog.tsc1` 仍指向原始文件。两份资源均随 npm 包发布，
-减少的是浏览器下载量，不是 npm 安装体积。自行部署时请复制两个资源，勿重复 gzip。
+### 资源迁移
+
+不再导出 `star-catalog-lite/catalog.tsc1`。原来直接读取该文件或 URL 的应用，
+请改用 `await loadLiteStarCatalogBytes()` 获取标准 TSC1 字节。
+自行部署时只需复制 `stars-bright-v5.tsp1.gz`（约 202 KiB）。
+
+Node.js 使用内置 zlib，浏览器使用 `DecompressionStream` 解开 gzip，再将 TSP1 还原为 TSC1。
+不支持该 API 的浏览器需要服务器为这个文件设置 `Content-Encoding: gzip`，
+由浏览器自动解压。不要再次压缩文件。无法解压时加载函数会报错。
 
 ### 重新生成
 
@@ -81,8 +87,8 @@ TSP1 是 bright-v5 专用传输编码：恒星记录按字节列重排，别名�
 - 12 个同时指向多颗恒星的重名别名未写入，因为 TSC1 别名查询是一对一的；
 - Gaia DR3、HIP、HR、HD、Bayer、Flamsteed 和常用名称查询。
 
-星表文件为 `data/stars-bright-v5.tsc1`，没有删除或改写 C++ lite 表中的别名。
-SHA-256：
+原表 `data/stars-bright-v5.tsc1` 仅在源码仓库中用于生成和校验。
+还原后的 TSC1 SHA-256：
 
 ```text
 91587ffc17edde9c0736c0df821a5a9a97adda8bfe82ddfdae0d79e4f3312f40

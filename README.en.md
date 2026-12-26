@@ -17,7 +17,7 @@ Node.js 18 or later is required. Browser projects can use the package through an
 npm install js-ephemeris-lite
 ```
 
-This documentation describes version 1.3.1. For an installed release, refer to the documentation bundled with that version.
+This documentation covers 1.4.0. Compact planetary, lunar and Pluto tables retain the three accuracy tiers and term counts. Quantization can slightly change results. Named imports let bundlers omit unused tables.
 
 ### Sun/Moon and calendar-only applications
 
@@ -106,7 +106,7 @@ console.log(searchSolarEclipses(
 - Twenty-four solar terms, seventy-two pentads, new moons, and arbitrary principal lunar phases.
 - Chinese calendar conversion, leap months, historical calendar reforms and Ganzhi. Era functions, constants and types are available from both the root and `js-ephemeris-lite/chinese-era`. Tree-shaking bundlers can omit unused era data.
 - Mean solar time, apparent solar time, equation of time, sunrise/sunset, twilight, polar-day, and polar-night handling.
-- TSC1 v1 star-catalog parsing, alias lookup, 3D space-motion propagation, and apparent fixed-star positions. The optional `star-catalog-lite` package supplies the default bright-star catalog.
+- TSC1 v1 star-catalog parsing, alias lookup, 3D space-motion propagation, and apparent fixed-star positions. The optional `star-catalog-lite` ships only the compressed catalog. Use `loadLiteStarCatalogBytes()` in Node.js or browsers to restore TSC1.
 - Long-range geometric positions for nine asteroids and centaurs through the optional `asteroid-ephemeris-lite` package.
 
 See the [asteroid model notes](./docs/asteroids.en.md) for data provenance, accuracy budgets, and long-range limitations. Eclipse search APIs do not include maps or administrative-region data.

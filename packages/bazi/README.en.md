@@ -7,6 +7,8 @@ includes Ten Gods, hidden stems, life stages, Na Yin, Shen Sha, stem/branch
 relations, Qi Yun, Da Yun, solar clocks, and bounded birth-time reverse lookup.
 Astronomy and Chinese-calendar calculations are provided by `js-ephemeris-lite`.
 
+**1.4.0** — Allow bundlers to drop unused Ten Gods and Shen Sha tables without changing chart or reverse lookup APIs.
+
 ## Installation
 
 ```sh

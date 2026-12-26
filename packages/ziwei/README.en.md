@@ -8,6 +8,8 @@ timeline navigation, immutable chart modifications, casting charts, custom
 rules, and bounded reverse lookup. Astronomy and the Chinese calendar come from
 `js-ephemeris-lite`.
 
+**1.4.0** — Allow bundlers to omit unused placement, brightness and transformation tables. The custom rule format is unchanged.
+
 ## Installation
 
 ```sh
