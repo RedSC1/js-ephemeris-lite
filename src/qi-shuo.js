@@ -125,7 +125,7 @@ function decorateEvent(event, {
   historicalKind,
 }) {
   const localTime = ZonedTime.fromJulianTime(event.time, utcOffsetMinutes).toJSON();
-  const localCivilDayNumber = calendarDayNumber(event.time, utcOffsetMinutes / 1440, false);
+  const localCivilDayNumber = Math.floor(event.time.jdUTC + utcOffsetMinutes / 1440 + 0.5);
   let assignedCivilDayNumber = calendarDayNumber(
     event.time,
     structureOffset(mode, dayBoundaryMode, utcOffsetMinutes, meridianDeg),
