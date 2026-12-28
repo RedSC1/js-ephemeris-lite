@@ -77,6 +77,14 @@ options used to construct the chart.
 
 ## Calendar options
 
+Fixed-offset lunar calendar days normally start at local midnight in UTC plus
+the offset. If the predicted absolute UT1–UTC difference at that midnight
+**exceeds** 3,600 seconds, the boundary uses UT1 plus the same offset.
+Choosing once per midnight prevents the date from moving backwards. In event
+tables, `assignedCivilDayNumber` follows the calendar; `localCivilDayNumber`
+still follows the clock. General time conversions, mean-solar boundaries and
+historical assignments are unchanged.
+
 `CalendarOptions` controls historical/astronomical calendar mode, civil-day
 boundary, fixed offset or meridian, and the `fast`, `mid`, or `accurate` solar
 term/new-moon solver. Historical calendar mode changes date assignment; it does

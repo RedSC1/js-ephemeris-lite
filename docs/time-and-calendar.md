@@ -85,6 +85,12 @@ console.log(restored.toZonedTime(480));
 
 ## 农历转换
 
+固定时区的农历归日通常采用 UTC 加时区偏移。若在候选当地午夜预测的
+`|UT1 − UTC|` **超过** 3600 秒，该日界改用 UT1 加同一偏移。
+每个午夜只按一种口径判定，避免切换时日期倒退。气朔表的 `assignedCivilDayNumber`
+遵循历法日界，`localCivilDayNumber` 仍对应钟表日期。此规则不改变通用时间转换、
+平太阳时日界或历史历书指定的日期。
+
 默认 `mode: 'historical'`、`utcOffsetMinutes: 480`。
 需要现代天文归日时请显式选 `china-astronomical`。
 固定时区按 UTC 加偏移量划日；平均太阳经度日界按 UT1 加经度对应的时差划日。
