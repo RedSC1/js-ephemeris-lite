@@ -1,11 +1,31 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { julianDay, taiMinusUtcSeconds, utcToUt1,
+import { JulianTime, julianDay, taiMinusUtcSeconds, utcToTt, utcToUt1,
   ut1ToUtc, ttToUtc, ut1ToTt } from '../src/time.js';
 import { calculateChineseCalendarYear, solarToLunar, instantToLunar, lunarToSolar } from '../src/chinese-calendar.js';
 
 import { calendarDayNumber } from '../src/calendar-day.js';
 import { getQiShuoYear } from '../src/qi-shuo.js';
+
+test('2016 positive leap second belongs to Dec 31 UTC and Jan 1 in Beijing', () => {
+  const midnight = utcToTt(2457754.5);
+  const beijing = utcToTt(2457754.5 - 8 / 24);
+  function check(tt, utcOffsetMinutes, expected) {
+    const opts = { mode: 'local-astronomical', utcOffsetMinutes };
+    const time = JulianTime.fromTT(tt);
+    for (const input of [time, time.jdUT1]) {
+      const date = instantToLunar(input, opts);
+      assert.deepEqual([date.year, date.month, date.day], [2016, 12, expected]);
+    }
+  }
+  // The final second before UTC midnight is 23:59:60.
+  for (const seconds of [-1.5, -1, -0.5, -0.001, 0, 0.5]) {
+    check(midnight + seconds / 86400, 0, seconds < 0 ? 3 : 4);
+    check(midnight + seconds / 86400, 480, 4);
+  }
+  check(beijing - 0.5 / 86400, 480, 3);
+  check(beijing, 480, 4);
+});
 
 test('the calendar cutoff never changes UTC or reverses an existing day', () => {
   const cut = 2792279.705217725;
