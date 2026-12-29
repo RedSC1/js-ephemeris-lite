@@ -1,9 +1,7 @@
 # huangli-lite
 
-面向 JavaScript 和 TypeScript 的黄历库，提供每日宜忌、神煞、节日和九宫飞星。
+面向 JavaScript 和 TypeScript 的黄历库，提供每日宜忌、神煞、节日、中国大陆放假调休和九宫飞星。
 可查询单日、整月或全年，也可单独调用不依赖日期计算的规则引擎。
-
-**1.4.0** — 繁体词典改为首次使用时构建索引，规则说明与计算逻辑分开打包。
 
 ## 安装
 
@@ -72,6 +70,45 @@ console.log(month.length);
 - 多套事项显示筛选，以及独立入口 `huangli-lite/rules`。
 - 简体中文与繁体中文展示输出；稳定 ID 和规则输入不随语言变化。
 - 普通 JSON 结果，包含查询钟表、设置和实际规则输入。
+
+## 中国大陆放假与调休
+
+只查放假安排可使用 `ChinaHoliday.lookup(year, month, day)`，无需排盘。
+参数是公历年月日，月份从 1 开始，不做时区换算。无效日期抛出 `RangeError`。
+
+```js
+import { ChinaHoliday, HuangliCalendar } from 'huangli-lite';
+
+const schedule = ChinaHoliday.lookup(2026, 1, 4);
+console.log(schedule?.isMakeupWorkday, schedule?.holidayName); // true 元旦
+
+const day = new HuangliCalendar({ ratHourMode: 'next-day' })
+  .getDay(2026, 1, 4, { hour: 23 });
+console.log(day.isWeekend, day.isWorkday, day.isRestDay); // true true false
+```
+
+`day.holidaySchedule` 与独立查询返回相同内容。下列字段也可直接从 `day` 读取。
+采用标准双休制，按显示的公历日期查询，不受子初换日和 `festivalMode` 影响。
+
+| 2026 年 | isWeekend | isHoliday | isMakeupWorkday | isWorkday | isRestDay | holidayName |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 月 1 日 | false | true | false | false | true | 元旦 |
+| 1 月 3 日 | true | true | false | false | true | 元旦 |
+| 1 月 4 日 | true | false | true | true | false | 元旦 |
+| 1 月 5 日 | false | false | false | true | false | null |
+| 1 月 10 日 | true | false | false | false | true | null |
+
+`isHoliday` 仅指安排中明确列出的休息日，普通周末请看 `isRestDay`。
+`holidayName` 保留数据源原名，补班也可有名称；`festivals` 仍只列节日及纪念日。
+
+离线数据覆盖 **2006-12-30 至 2027-12-31**，包含 2007 年元旦的跨年补班。
+范围外，`lookup()` 和 `day.holidaySchedule` 返回 `null`；
+上表只有 `day.isWeekend` 仍可用，其余字段为 `null`，不推测调休。
+
+数据来自 [holiday-cn](https://github.com/NateScarlet/holiday-cn)（MIT）。
+在仓库根目录运行 `python3 scripts/generate_holidays.py` 可按固定提交重新生成位图；
+加 `--check` 校验一致性，或加 `--source 本地仓库路径` 离线运行。
+追加年份时同步更新脚本中的 `REV`、覆盖日期和回归统计。
 
 ## 日期与设置
 

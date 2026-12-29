@@ -1,5 +1,8 @@
 # huangli-lite 第三方来源与许可声明
 
+中国大陆放假与调休数据来自 [holiday-cn](https://github.com/NateScarlet/holiday-cn/tree/07e46deb75ee1c9510cbd6bfdb0192fb25992276)，
+Copyright (c) 2019 NateScarlet，按 [MIT](./LICENSES/holiday-cn-MIT.txt) 分发。年度 JSON 已转换为离线位图。
+
 `huangli-lite` 的项目原创代码采用 Apache-2.0 发布。项目许可证不取代下列
 第三方规则、数据和资料各自可能适用的权利与许可条件。
 

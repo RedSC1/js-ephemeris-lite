@@ -80,7 +80,27 @@ export interface HuangliHourPeriod extends HuangliHour {
   flyingStars: number[];
   forward: boolean;
 }
+export interface ChinaHoliday {
+  readonly isWeekend: boolean;
+  readonly isHoliday: boolean;
+  readonly isMakeupWorkday: boolean;
+  readonly isWorkday: boolean;
+  readonly isRestDay: boolean;
+  readonly holidayName: string | null;
+}
+export declare const ChinaHoliday: {
+  /** Mainland China schedule by Gregorian date. Invalid dates throw; uncovered dates return null. */
+  readonly lookup: (year: number, month: number, day: number) => ChinaHoliday | null;
+};
 export interface HuangliDay extends AlmanacRulesResult {
+  /** Based on the display date. Only isWeekend is known outside schedule coverage. */
+  holidaySchedule: ChinaHoliday | null;
+  isWeekend: boolean;
+  isHoliday: boolean | null;
+  isMakeupWorkday: boolean | null;
+  isWorkday: boolean | null;
+  isRestDay: boolean | null;
+  holidayName: string | null;
   solarDate: CivilDateTime & { offsetMinutes: number };
   lunarDate: ResolvedLunarDate; jdUT1: number; weekday: number;
   /** Effective day after the selected late-Zi rule; display dates stay unchanged. */

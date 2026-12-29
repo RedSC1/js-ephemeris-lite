@@ -1,5 +1,11 @@
 # Sources and licenses
 
+## Mainland China holiday schedules
+
+[holiday-cn](https://github.com/NateScarlet/holiday-cn/tree/07e46deb75ee1c9510cbd6bfdb0192fb25992276),
+Copyright (c) 2019 NateScarlet, [MIT](./LICENSES/holiday-cn-MIT.txt).
+The annual JSON records are encoded as offline bitmaps in `src/holiday-data.js`.
+
 ## TuWang calendar rule
 
 The automatic TuWang period uses the eighteen civil days before each of the
