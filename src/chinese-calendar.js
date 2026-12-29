@@ -328,7 +328,12 @@ function assignMonths(year, options) {
     const dayCount = year.newMoons[index + 1].civilDayNumber - firstDay;
     const jingchu = options.historical && dayCount === 28 && firstDay === 1807696;
     if (!jingchu && (dayCount < 29 || dayCount > 30)) {
-      throw new RangeError(`invalid lunar month length ${dayCount} at civil day ${firstDay}`);
+      // A late cutoff stretches the last UTC day, not the physical lunation.
+      const lastUtc = Math.ceil(options.utcBoundaryEndJd + options.structureOffset + 0.5) - 1;
+      const span = year.newMoons[index + 1].time.jdUT1 - year.newMoons[index].time.jdUT1;
+      const shortened = !options.structureMeanSolar && dayCount > 0 && dayCount < 29
+        && firstDay <= lastUtc && lastUtc <= firstDay + dayCount && span >= 29 && span < 30;
+      if (!shortened) throw new RangeError(`invalid lunar month length ${dayCount} at civil day ${firstDay}`);
     }
     months.push({
       lunarYear: 0,

@@ -7,6 +7,17 @@ import { calculateChineseCalendarYear, solarToLunar, instantToLunar, lunarToSola
 import { calendarDayNumber } from '../src/calendar-day.js';
 import { getQiShuoYear } from '../src/qi-shuo.js';
 
+test('late UTC cutoff shortens only the transition month', () => {
+  const opts = { utcBoundaryEndJd: 5337193 };
+  for (const day of [1, 2, 3, 27, 28]) {
+    const solar = { year: 9900, month: day <= 12 ? 8 : 9, day: day <= 12 ? 19 + day : day - 12 };
+    const lunar = solarToLunar(solar, opts);
+    assert.equal(lunar.day, day === 28 ? 1 : day);
+    if (day < 28) assert.equal(lunar.monthDays, 27);
+    assert.deepEqual(lunarToSolar(lunar, opts), solar);
+  }
+});
+
 test('2016 positive leap second belongs to Dec 31 UTC and Jan 1 in Beijing', () => {
   const midnight = utcToTt(2457754.5);
   const beijing = utcToTt(2457754.5 - 8 / 24);

@@ -80,6 +80,8 @@ options used to construct the chart.
 Fixed-offset lunar calendar days normally start at local midnight in UTC plus
 the offset. The first local midnight at or after nominal UTC JD
 `utcBoundaryEndJd` switches permanently to UT1 plus the same offset.
+A very late cutoff can extend the last UTC day across several UT1 days.
+The affected lunar month can have fewer than 29 civil dates; use the returned month length.
 The default (2792177.992973713) is precomputed from the built-in model's
 first future one-hour crossing. Use positive infinity to keep UTC.
 Choosing once per midnight prevents the date from moving backwards. In event

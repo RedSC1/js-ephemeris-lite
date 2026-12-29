@@ -90,6 +90,7 @@ console.log(restored.toZonedTime(480));
 默认值 2792177.992973713 由内置 ΔT 首次预测相差一小时的时刻预先确定，
 北京时间从 2932-08-16 起切换。农历转换和气朔表均可传入
 `{ utcBoundaryEndJd: Infinity }` 延续 UTC；不接受 NaN 或负无穷。
+切换日期很晚时，最后一个 UTC 日可能跨越多个 UT1 日，过渡月可能不足 29 个民用日期。请使用实际返回的月长。
 气朔表的 `assignedCivilDayNumber`
 遵循历法日界，`localCivilDayNumber` 仍对应钟表日期。此规则不改变通用时间转换、
 平太阳时日界或历史历书指定的日期。
