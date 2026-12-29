@@ -113,7 +113,8 @@ test('ordinary planet tables use the classic VSOP Julian-millennium variable', (
   };
   for (const body of ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune']) {
     const upper = body.toUpperCase();
-    const longitude = evaluate(series[`${upper}_L`]);
+    // Earth L reduced modulo 2π after independent 50-digit summation at T=2.375.
+    const longitude = body === 'earth' ? 1.4799348309388656 : evaluate(series[`${upper}_L`]);
     const latitude = evaluate(series[`${upper}_B`]);
     const radius = evaluate(series[`${upper}_R`]);
     const cosLatitude = Math.cos(latitude);

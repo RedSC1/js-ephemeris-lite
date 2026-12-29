@@ -262,7 +262,9 @@ export function solarGroundPoint(event, t, central = false) {
   let point;
   if (central) {
     const hit = axisIntersection(e);
-    point = hit.point ?? [-e.x, e.y, 2 - 2 * hit.vertex];
+    // Central contacts are tangencies, independent of which side of
+    // zero the last discriminant sample landed on.
+    point = [-e.x, e.y, 2 - 2 * hit.vertex];
   }
   else
     point = coneDiscriminantFast(e, e.l1, true).point;

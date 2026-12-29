@@ -2,6 +2,7 @@
 // derivative accumulation and lunar distance are deliberately skipped.
 import { meanEclipticOfDateMatrix, iau2000bNutationLongitude as nutationLongitude } from './coordinates.js';
 import { LOW_SOLAR_DRIFT, LOW_ELONGATION_DRIFT, FAST_EARTH_RADIUS_TERMS } from './event-series.js';
+import { linearLongitude, lunarMeanAngle } from './linear-longitude.js';
 import { EARTH_L, EARTH_B, EARTH_R } from './earth-series.js';
 import {
   EARTH_L_PREFIX_COUNTS,
@@ -45,12 +46,20 @@ function earthNativeValue(jd, limits, coordinates = [0, 1, 2]) {
   for (let power = 1; power <= earthDegree; power++) basis[power] = basis[power - 1] * tau;
 
   const values = [0, 0, 0];
+  function term(rows, i, coordinate, power) {
+    if (coordinate === 0 && power === 1 && rows[i + 2] === 0) {
+      values[0] += linearLongitude(jd - J2000, rows[i], 365250)
+        - 2 * rows[i] * Math.sin(rows[i + 1] / 2) ** 2 * tau;
+      return 0;
+    }
+    return rows[i] * Math.cos(rows[i + 1] + rows[i + 2] * tau);
+  }
   for (const { coordinate, power, coefficients } of earthGroups) {
     if (!coordinates.includes(coordinate) || limits?.[coordinate] !== undefined) continue;
 
     let sum = 0;
     for (let i = 0; i < coefficients.length; i += 3)
-      sum += coefficients[i] * Math.cos(coefficients[i + 1] + coefficients[i + 2] * tau);
+      sum += term(coefficients, i, coordinate, power);
     values[coordinate] += basis[power] * sum;
   }
 
@@ -66,8 +75,7 @@ function earthNativeValue(jd, limits, coordinates = [0, 1, 2]) {
       for (const { power, coefficients } of earthGroupsByCoordinate[coordinate]) {
         const end = Math.min((counts[power] ?? 0) * 3, coefficients.length);
         for (let i = 0; i < end; i += 3) {
-          const value = coefficients[i]
-            * Math.cos(coefficients[i + 1] + coefficients[i + 2] * tau);
+          const value = term(coefficients, i, coordinate, power);
           values[coordinate] += basis[power] * value;
         }
       }
@@ -128,7 +136,7 @@ function evaluateMoonArgument(index, x) {
   stamps[index] = serial;
 }
 
-function moonCoordinate(coordinate, x, limit = 'full') {
+function moonCoordinate(coordinate, x, limit = 'full', days) {
   let value = 0;
   if (limit === 'full') {
     for (let power = 0; power < moonSeries[coordinate].length; power++) {
@@ -155,7 +163,8 @@ function moonCoordinate(coordinate, x, limit = 'full') {
     }
   }
 
-  if (coordinate === 0) value += polynomial(MOON_W1, x);
+  if (coordinate === 0) value += days === undefined
+    ? polynomial(MOON_W1, x) : lunarMeanAngle(days, MOON_W1, SCALE_DAYS);
   return value;
 }
 
@@ -167,7 +176,7 @@ function moonNativeLongitude(jd, terms = 'full') {
 function moonDirection(jd, latitudeTerms = 'full', longitudeTerms = 'full') {
   beginMoonEvaluation();
   const x = (jd - J2000) / SCALE_DAYS;
-  const longitude = moonCoordinate(0, x, longitudeTerms);
+  const longitude = moonCoordinate(0, x, longitudeTerms, jd - J2000);
   const latitude = moonCoordinate(1, x, latitudeTerms);
   const cosLatitude = Math.cos(latitude);
   const native = [

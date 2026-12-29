@@ -14,5 +14,6 @@ export const earthModel = createDirectPlanetModel(
   {
     prefixCounts: [EARTH_L_PREFIX_COUNTS, EARTH_B_PREFIX_COUNTS, EARTH_R_PREFIX_COUNTS],
     accuracyLimits: EARTH_LIMITS,
+    splitLongitude: true,
   },
 );

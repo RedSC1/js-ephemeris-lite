@@ -1,4 +1,5 @@
 import { MOON_L, MOON_B, MOON_R, MOON_W1, MOON_PRECESSION_P, MOON_PRECESSION_Q, MOON_SCALE_DAYS, MOON_ARGUMENTS } from './moon-series.js';
+import { lunarMeanAngle } from './linear-longitude.js';
 import { checkedAccuracy } from './accuracy.js';
 import { MOON_PREFIX_COUNTS } from './moon-prefix-counts.js';
 const SERIES = [MOON_L, MOON_B, MOON_R];
@@ -54,7 +55,7 @@ function argument(k, x) {
     speed[k] = d / MOON_SCALE_DAYS;
     stamps[k] = serial;
 }
-function coordinate(c, x, limit = 'full') {
+function coordinate(c, x, limit = 'full', days) {
     let value = 0, rate = 0;
     if (limit === 'full') {
         for (let power = 0; power < SERIES[c].length; ++power) {
@@ -103,7 +104,11 @@ function coordinate(c, x, limit = 'full') {
     }
     if (c === 0) {
         const m = polynomialState(MOON_W1, x, 1 / MOON_SCALE_DAYS);
-        value += m.value;
+        if (days === undefined) {
+            value += m.value; // The longitude-only API returns an unwrapped angle.
+        } else {
+            value += lunarMeanAngle(days, MOON_W1, MOON_SCALE_DAYS);
+        }
         rate += m.rate;
     }
     return { value, rate };
@@ -130,7 +135,7 @@ function state(jd, { accuracy = 'accurate', latitudeTerms } = {}, direction) {
     const limits = ACCURACY_TERMS[checkedAccuracy(accuracy)];
     begin();
     const x = (jd - 2451545) / MOON_SCALE_DAYS;
-    const l = coordinate(0, x, limits[0]);
+    const l = coordinate(0, x, limits[0], jd - 2451545);
     const b = coordinate(1, x, latitudeTerms ?? limits[1]);
     const r = direction ? { value: 1, rate: 0 } : coordinate(2, x, limits[2]);
     const cl = Math.cos(l.value), sl = Math.sin(l.value), cb = Math.cos(b.value), sb = Math.sin(b.value), rc = r.value * cb;
