@@ -1,6 +1,6 @@
 import { historicalCorrection } from './series-codec.js';
 import { HISTORICAL_CALENDAR_DATA as HISTORY } from './generated/historical-calendar-data.js';
-import { calendarDayNumber, boundaryTimeToUt1 } from './calendar-day.js';
+import { calendarDayNumber, boundaryTimeToUt1, utcBoundaryEnd } from './calendar-day.js';
 import {
   solarLongitudeState,
   solveSolarLongitude,
@@ -90,6 +90,7 @@ function normalizeOptions(options = {}) {
     mode,
     dayBoundaryMode,
     utcOffsetMinutes,
+    utcBoundaryEndJd: utcBoundaryEnd(options.utcBoundaryEndJd),
     meridianDeg,
     eventAccuracy,
     localOffset,
@@ -164,7 +165,7 @@ function assignedEventDay(kind, time, options) {
     const historical = historicalEventCivilDay(kind, asUt1JulianDay(time));
     if (historical !== null) return historical;
   }
-  return calendarDayNumber(time, options.structureOffset, options.structureMeanSolar);
+  return calendarDayNumber(time, options.structureOffset, options.structureMeanSolar, options.utcBoundaryEndJd);
 }
 
 function solarTermEvent(index, estimateJdTT, options) {
@@ -188,7 +189,7 @@ function newMoonEvent(estimateJdTT, options) {
 
 function findWinterSolstice(time, options) {
   const jdUT1 = asUt1JulianDay(time);
-  const targetDay = calendarDayNumber(time, options.structureOffset, options.structureMeanSolar);
+  const targetDay = calendarDayNumber(time, options.structureOffset, options.structureMeanSolar, options.utcBoundaryEndJd);
   let event = solarTermEvent(0, ut1ToTt(jdUT1), options);
   while (event.civilDayNumber > targetDay) event = solarTermEvent(0, event.time.jdTT - DAYS_PER_TROPICAL_YEAR, options);
   for (;;) {
@@ -463,7 +464,7 @@ export function getSpecificSolarTerm(civilYear, termIndexFromVernalEquinox, rawO
 export function solarToLunar(solarDate, rawOptions = {}) {
   const options = normalizeOptions(rawOptions);
   const targetDay = solarDateDayNumber(solarDate);
-  const anchor = boundaryTimeToUt1(targetDay - options.structureOffset, options.structureMeanSolar);
+  const anchor = boundaryTimeToUt1(targetDay - options.structureOffset, options.structureMeanSolar, options.utcBoundaryEndJd, options.structureOffset);
   const year = calculateChineseCalendarYear(anchor, options);
   for (const month of year.months) {
     if (month.firstCivilDayNumber >= year.secondWinterSolsticeDayNumber) break;
@@ -484,7 +485,7 @@ export function solarToLunar(solarDate, rawOptions = {}) {
 /** Convert an instant using the configured local civil date, then the selected calendar structure. */
 export function instantToLunar(jdUT1, rawOptions = {}) {
   const options = normalizeOptions(rawOptions);
-  const localDate = solarDateFromDayNumber(calendarDayNumber(jdUT1, options.localOffset, options.localMeanSolar));
+  const localDate = solarDateFromDayNumber(calendarDayNumber(jdUT1, options.localOffset, options.localMeanSolar, options.utcBoundaryEndJd));
   return solarToLunar(localDate, rawOptions);
 }
 
@@ -498,7 +499,7 @@ export function lunarToSolar(lunarDate, rawOptions = {}) {
   for (let offset = 0; offset <= 1; offset += 1) {
     const anchor = boundaryTimeToUt1(
       julianDay({ year: lunarDate.year + offset, month: 6, day: 1, hour: 12 }) - options.structureOffset,
-      options.structureMeanSolar);
+      options.structureMeanSolar, options.utcBoundaryEndJd, options.structureOffset);
     const year = calculateChineseCalendarYear(anchor, options);
     for (const month of year.months) {
       if (month.firstCivilDayNumber >= year.secondWinterSolsticeDayNumber) break;
@@ -523,7 +524,8 @@ export function getLunarMonthDays(lunarYear, monthNumber, isLeap = false, rawOpt
   for (let offset = 0; offset <= 1; offset += 1) {
     const anchor = julianDay({ year: lunarYear + offset, month: 6, day: 1, hour: 12 })
       - options.structureOffset;
-    const year = calculateChineseCalendarYear(anchor, options);
+    const year = calculateChineseCalendarYear(boundaryTimeToUt1(anchor, options.structureMeanSolar,
+      options.utcBoundaryEndJd, options.structureOffset), options);
     for (const candidate of year.months) {
       if (candidate.firstCivilDayNumber >= year.secondWinterSolsticeDayNumber) break;
       if (candidate.lunarYear !== lunarYear || candidate.month !== monthNumber

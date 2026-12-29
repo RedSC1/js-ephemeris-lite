@@ -185,8 +185,8 @@ TT 时刻。`solveSolarLongitude`、`solveLunarPhase` 和 `solveNewMoon` 接受
 
 ΔT 在 1953～2026 年使用原年表和 Catmull–Rom 插值，其中 1962～2025 年控制点
 由 IERS 20 C04 每日 UT1−UTC 在各年 1 月 1 日的值换算。2026 年起接合
-2026-12-17 IERS Bulletin A 的短期预测节点，之后以 Skyfield 式三次 Hermite
-平滑过渡至 2800 年的 SMH 2016 长期抛物线。未来预测不代表真实地球自转。
+2026-12-17 IERS Bulletin A 的短期预测节点，2027 年末起以三次 Hermite
+插值在 200 年内平滑过渡至带周期项的二次趋势。长期外推不属于 IERS 预测。
 更早年代使用
 S15 分段模型，-820～-720 年之间以三次 Hermite 接续远古长期模型。
 

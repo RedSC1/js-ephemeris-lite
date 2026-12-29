@@ -85,9 +85,12 @@ console.log(restored.toZonedTime(480));
 
 ## 农历转换
 
-固定时区的农历归日通常采用 UTC 加时区偏移。若在候选当地午夜预测的
-`|UT1 − UTC|` **超过** 3600 秒，该日界改用 UT1 加同一偏移。
-每个午夜只按一种口径判定，避免切换时日期倒退。气朔表的 `assignedCivilDayNumber`
+固定时区从 1972 年起采用 UTC 加时区偏移。自名义 UTC JD 不早于
+`utcBoundaryEndJd` 的第一个当地午夜起，改用 UT1 加同一偏移，不再切回。
+默认值 2792177.992973713 由内置 ΔT 首次预测相差一小时的时刻预先确定，
+北京时间从 2932-08-16 起切换。农历转换和气朔表均可传入
+`{ utcBoundaryEndJd: Infinity }` 延续 UTC；不接受 NaN 或负无穷。
+气朔表的 `assignedCivilDayNumber`
 遵循历法日界，`localCivilDayNumber` 仍对应钟表日期。此规则不改变通用时间转换、
 平太阳时日界或历史历书指定的日期。
 

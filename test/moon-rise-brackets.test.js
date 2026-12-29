@@ -35,7 +35,7 @@ test('public lunar daily events retain pre-optimization roots, transits and graz
   const cases = [
     [2460409.5, observer, {}, 'crosses', [[2460410.4318908495], [2460409.9822681653], [2460409.6923671914], [2460410.210746154]]],
     [625295, {latitudeDeg:-30,longitudeDeg:-73}, {limb:'lower',refraction:false}, 'crosses', [[625295.1069222393],[625295.6911163565],[625295.4017368406],[625295.9196909715]]],
-    [5008295, {latitudeDeg:60,longitudeDeg:170}, {limb:'center',horizonDegrees:1.8,refraction:true,apparent:{accuracy:'fast'}}, 'crosses', [[5008295.958307395],[5008295.372515047],[5008295.141902395],[5008295.658259447]]],
+    [5008295, {latitudeDeg:60,longitudeDeg:170}, {limb:'center',horizonDegrees:1.8,refraction:true,apparent:{accuracy:'fast'}}, 'crosses', [[5008295.958403764],[5008295.372531828],[5008295.141958947],[5008295.658315296]]],
     [2461212,{latitudeDeg:-80,longitudeDeg:0},{},'crosses',[[2461212.059473114,2461212.989814947],[2461212.4071985385],[2461212.213153824],[2461212.728477533]]],
     [2460344.5,{latitudeDeg:-65,longitudeDeg:0},{limb:'lower',refraction:false,horizonDegrees:-.943528},'tangent',[[],[],[2460344.786999516],[2460345.305482921]]],
     [2460344.5,{latitudeDeg:-65,longitudeDeg:0},{limb:'lower',refraction:false,horizonDegrees:-.9435174914586638},'crosses',[[2460345.3019170277],[2460345.301601014],[2460344.786999516],[2460345.305482921]]],

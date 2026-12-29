@@ -28,21 +28,40 @@ test('2016 positive leap second belongs to Dec 31 UTC and Jan 1 in Beijing', () 
 });
 
 test('the calendar cutoff never changes UTC or reverses an existing day', () => {
-  const cut = 2792279.705217725;
+  const cut = 2792177.9513070467;
   for (const u of [cut - 1 / 86400, cut + 1 / 86400, 4000000]) {
     const utc = ut1ToUtc(u);
     assert.equal(taiMinusUtcSeconds(utc), 37);
     assert.ok(Math.abs(ttToUtc(ut1ToTt(u)) - utc) < 1e-9);
     assert.ok(Math.abs(utcToUt1(utc) - u) < 1e-9);
   }
-  // UTC−05:30 puts the crossing between the two candidate midnights.
-  for (const s of [-1, 1]) assert.equal(calendarDayNumber(cut + s / 86400, -330 / 1440, false), 2792280);
+  // UTC−11:30 puts the crossing between the two candidate midnights.
+  for (const s of [-1, 1]) assert.equal(calendarDayNumber(cut + s / 86400, -690 / 1440, false), 2792178);
+});
+
+test('UTC cutoff is local to a calendar and applies to both lunar dates and event tables', () => {
+  const mode = 'china-astronomical';
+  const midnight = 2792451 - 0.5 - 8 / 24;
+  for (const utcBoundaryEndJd of [2792453, Infinity, midnight]) {
+    const opts = { mode, utcBoundaryEndJd };
+    const utc = utcBoundaryEndJd !== midnight;
+    const day = instantToLunar(midnight - 0.5 / 24, opts);
+    assert.equal(day.day, utc ? 30 : 29);
+    assert.equal(lunarToSolar(day, opts).day, utc ? 15 : 14);
+    const event = getQiShuoYear(2933, opts).events.find(e => e.localCivilDayNumber === 2792452);
+    assert.equal(event.assignedCivilDayNumber, utc ? 2792452 : 2792451);
+  }
+  assert.throws(() => instantToLunar(midnight, {utcBoundaryEndJd: NaN}), RangeError);
+  assert.throws(() => getQiShuoYear(2933, {utcBoundaryEndJd: -Infinity}), RangeError);
+  const far = JulianTime.fromUT1(5008295);
+  assert.equal(calendarDayNumber(far, 0, false, Infinity), Math.floor(far.jdUTC + 0.5));
+  assert.equal(calendarDayNumber(far, 0, true, Infinity), 5008295);
 });
 
 test('Beijing midnight and new moon with UT1 day assignment', () => {
   const opts = { mode: 'china-astronomical' };
   // At 15:30 UT1, Beijing has passed midnight before the cutoff but not after.
-  for (const [jd, expected] of [[2792279, [6, 7, 7]], [2792280, [7, 7, 8]]]) {
+  for (const [jd, expected] of [[2792177, [21, 22, 22]], [2792178, [22, 22, 23]]]) {
     assert.deepEqual([2.5, 3.5, 4.5].map(h => instantToLunar(jd + h / 24, opts).day), expected);
   }
   const m = calculateChineseCalendarYear(2792451, opts).months.find(x => x.firstCivilDayNumber === 2792451);

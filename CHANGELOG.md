@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- After the last forecast point in December 2027, ΔT now transitions over
+  200 years to a quadratic trend with periodic terms. Future TT–UT1 conversions
+  and event times can change. Historical data and tidal corrections are unchanged.
+- Fixed-offset Chinese calendars switch once to UT1 at the first local
+  midnight on or after a fixed UTC cutoff. Set `utcBoundaryEndJd` to
+  a UTC Julian date or positive infinity to keep UTC.
+
 ## 1.4.1
 
 - Compare lunar calendar events against local midnight in TT so a positive leap second stays on the correct day.
