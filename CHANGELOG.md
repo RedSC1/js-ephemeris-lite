@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.1
+
+- Compare lunar calendar events against local midnight in TT so a positive leap second stays on the correct day.
+- For fixed-offset lunar calendar dates only, use UT1 plus the same offset when predicted |UT1 − UTC| exceeds one hour at midnight. General UTC conversions, mean-solar boundaries and historical assignments are unchanged.
+- Keep the clock date and calendar assignment separate in annual solar-term and lunar-phase tables.
+
 ## 1.4.0
 
 - star-catalog-lite ships only lossless TSP1 gzip data. Node and browser loaders restore TSC1. Direct asset change: catalog.tsc1 is no longer exported and LITE_STAR_CATALOG_URL points to compressed data. Use loadLiteStarCatalogBytes() for raw TSC1.
