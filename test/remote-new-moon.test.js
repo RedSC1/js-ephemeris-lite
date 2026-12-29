@@ -2,6 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { solveNewMoon } from '../src/calendar-events.js';
 import { apparentBodyPosition } from '../src/sun-moon-apparent.js';
+import { createDirectPlanetModel } from '../src/direct-planet-model.js';
+
+test('a small longitude power survives cancellation of larger powers', () => {
+  const state = L => createDirectPlanetModel(L, [[]], [[1, 0, 0]],
+    { splitLongitude: true }).state(2451545 + 365250).position;
+  const small = 2 ** -50;
+  assert.deepEqual(state([[16, 0, 0], [], [small, 0, 0], [-16, 0, 0]]),
+    state([[small, 0, 0]]));
+});
 
 test('accurate new moon in March 9900 is smooth across adjacent TT values', () => {
   const root = solveNewMoon(5337044, { accuracy: 'accurate', toleranceSeconds: 0.001 });
