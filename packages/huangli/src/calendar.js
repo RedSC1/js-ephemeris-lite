@@ -8,6 +8,7 @@ import { evaluateAlmanacRules } from './rules.js';
 import { mod, integer } from './rule-tables.js';
 import { createFlyingStarBoard, getThreeCyclesNinePeriods } from './feng-shui.js';
 import { getFestivalDetails } from './festivals.js';
+import { scheduleForDay } from './china-holiday.js';
 import { HUANGLI_LOCALE, localizeHuangliText, validateHuangliLocale } from './locale.js';
 export { createFlyingStarBoard, getThreeCyclesNinePeriods, PALACE_DIRECTIONS } from './feng-shui.js';
 
@@ -121,6 +122,7 @@ export class HuangliCalendar {
       ...(activityMask===undefined?{}:{activityMask:Array.isArray(activityMask)?[...activityMask]:activityMask})};
     const rules=evaluateAlmanacRules(ruleInput,{locale:cfg.locale});
     const weekday=mod(localDay,7)+1;
+    const holidaySchedule=scheduleForDay(localDay);
     const festivalDetails=getFestivalDetails({year,month,day},lunar,todayTerm,weekday,cfg.festivalMode,
       {dayNumber:localDay,dayIndex:mod(dayIndex-(nextDay?1:0),60),terms}).map(item=>localizeFestival(item,cfg.locale));
     // Solstice side and nearest Jiazi anchor reproduce the source's actual
@@ -141,6 +143,10 @@ export class HuangliCalendar {
     const starYearBranch=mod(starYear-1984,12);
     const result={
       solarDate:date.toJSON(), lunarDate:lunar, jdUT1, weekday, pillars,
+      holidaySchedule, isWeekend:weekday>=6,
+      isHoliday:holidaySchedule?.isHoliday??null, isMakeupWorkday:holidaySchedule?.isMakeupWorkday??null,
+      isWorkday:holidaySchedule?.isWorkday??null, isRestDay:holidaySchedule?.isRestDay??null,
+      holidayName:holidaySchedule?.holidayName??null,
       ruleDate:metaDate, ruleLunarDate:{...metaLunar}, ruleInput,
       pillarNames:Object.fromEntries(Object.entries(pillars).map(([k,v])=>[k,ganzhiName(v)])),
       solarTerm:todayTerm?{name:localizeHuangliText(todayTerm.name,cfg.locale),time:todayTerm.time,localTime:{...todayTerm.localTime},assignedDate:{...todayTerm.assignedDate}}:null,

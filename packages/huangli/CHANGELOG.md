@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Add offline mainland China holiday and makeup workday queries through
+  `ChinaHoliday.lookup()` and `HuangliDay` (2006-12-30 through 2027-12-31).
+
 ## 1.4.1
 
 - Require `js-ephemeris-lite` ^1.4.1 for the lunar calendar boundary fixes. No changes to this package’s own APIs or data.

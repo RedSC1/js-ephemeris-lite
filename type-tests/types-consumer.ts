@@ -104,7 +104,7 @@ import {
   searchRelativeRightAscension, searchRightAscensionStations, type LunarNodeEvent,
 } from 'js-ephemeris-lite/orbital-events';
 import {
-  HuangliCalendar, getHuangliDay, ACTIVITY_MASKS, HUANGLI_LOCALE, localizeHuangliText,
+  ChinaHoliday, HuangliCalendar, getHuangliDay, ACTIVITY_MASKS, HUANGLI_LOCALE, localizeHuangliText,
   getAlmanacGodCatalog, type HuangliDay, type HuangliLocale,
 } from '../packages/huangli/src/index.js';
 import { evaluateAlmanacRules } from '../packages/huangli/src/rules.js';
@@ -250,6 +250,9 @@ const traditionalAlmanac = new HuangliCalendar({locale:huangliLocale});
 localizeHuangliText('黄历',huangliLocale);
 getAlmanacGodCatalog(huangliLocale);
 const almanacDay: HuangliDay = almanac.getDay(2026,3,16,{activityMask:ACTIVITY_MASKS.civilian37});
+const holiday: ChinaHoliday | null = ChinaHoliday.lookup(2026, 1, 4);
+const workday: boolean | null = almanacDay.isWorkday;
+const sameSchedule: ChinaHoliday | null = almanacDay.holidaySchedule;
 const festivalDetails: FestivalDetail[] = almanacDay.festivalDetails;
 const festivalLevels: FestivalLevel[] = festivalDetails.map(f=>f.level);
 const festivalSources: FestivalSource[] = festivalDetails.map(f=>f.source);
