@@ -17,7 +17,7 @@ Node.js 18 or later is required. Browser projects can use the package through an
 npm install js-ephemeris-lite
 ```
 
-This documentation covers 1.4.1. Compact planetary, lunar and Pluto tables retain the three accuracy tiers and term counts. Quantization can slightly change results. Named imports let bundlers omit unused tables.
+This documentation covers 1.5.0. Compact planetary, lunar and Pluto tables retain the three accuracy tiers and term counts. Quantization can slightly change results. Named imports let bundlers omit unused tables.
 
 ### Sun/Moon and calendar-only applications
 

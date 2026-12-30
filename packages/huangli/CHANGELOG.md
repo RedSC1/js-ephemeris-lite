@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.5.0
 
+- Require `js-ephemeris-lite` ^1.5.0 for the updated calendar and ephemeris.
 - Add offline mainland China holiday and makeup workday queries through
   `ChinaHoliday.lookup()` and `HuangliDay` (2006-12-30 through 2027-12-31).
 

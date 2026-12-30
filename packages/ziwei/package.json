@@ -1,6 +1,6 @@
 {
   "name": "ziwei-lite",
-  "version": "1.4.1",
+  "version": "1.5.0",
   "description": "Zi Wei Dou Shu for JavaScript with natal charts, transformations, flow periods, timelines, custom rules, and birth-time reverse lookup",
   "type": "module",
   "license": "Apache-2.0",
@@ -42,7 +42,7 @@
     "prepack": "npm test"
   },
   "dependencies": {
-    "js-ephemeris-lite": "^1.4.1"
+    "js-ephemeris-lite": "^1.5.0"
   },
   "engines": {
     "node": ">=18"

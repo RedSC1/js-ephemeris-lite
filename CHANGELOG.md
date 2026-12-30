@@ -1,13 +1,19 @@
 # Changelog
 
-## Unreleased
+## 1.5.0
 
 - After the last forecast point in December 2027, ΔT now transitions over
   200 years to a quadratic trend with periodic terms. Future TT–UT1 conversions
   and event times can change. Historical data and tidal corrections are unchanged.
 - Fixed-offset Chinese calendars switch once to UT1 at the first local
   midnight on or after a fixed UTC cutoff. Set `utcBoundaryEndJd` to
-  a UTC Julian date or positive infinity to keep UTC.
+  a UTC Julian date or positive infinity to keep UTC. Calendar conversions
+  accept the actual length of a shortened transition month.
+- Preserve fractional-day precision in Earth and Moon longitudes near the
+  March 9900 new moon. Compensated summation of Earth longitude powers
+  reduces platform-dependent differences in apparent lunar rates.
+- Use the tangent point at both ends of a central solar eclipse to prevent
+  ground coordinates from jumping with the final rounding of contact times.
 
 ## 1.4.1
 
