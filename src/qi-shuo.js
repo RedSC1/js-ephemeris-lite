@@ -9,7 +9,7 @@ import {
   CALENDAR_MODE,
   historicalEventCivilDay,
 } from './chinese-calendar.js';
-import { calendarDayNumber } from './calendar-day.js';
+import { calendarDayNumber, utcBoundaryEnd } from './calendar-day.js';
 import {
   ZonedTime,
   calendarDateFromJulianDay,
@@ -122,6 +122,7 @@ function decorateEvent(event, {
   dayBoundaryMode,
   utcOffsetMinutes,
   meridianDeg,
+  utcBoundaryEndJd,
   historicalKind,
 }) {
   const localTime = ZonedTime.fromJulianTime(event.time, utcOffsetMinutes).toJSON();
@@ -131,6 +132,7 @@ function decorateEvent(event, {
     structureOffset(mode, dayBoundaryMode, utcOffsetMinutes, meridianDeg),
     mode === CALENDAR_MODE.LOCAL_ASTRONOMICAL
       && dayBoundaryMode === CALENDAR_DAY_BOUNDARY_MODE.MEAN_SOLAR_MERIDIAN,
+    utcBoundaryEndJd,
   );
   let assignmentSource = mode === CALENDAR_MODE.LOCAL_ASTRONOMICAL
     ? 'local-astronomical'
@@ -244,6 +246,7 @@ function lunarPhaseEvents(startJdUT1, endJdUT1, anglesDeg, options) {
  */
 export function getQiShuoYear(civilYear, rawOptions = {}) {
   const year = normalizeYear(civilYear);
+  const utcBoundaryEndJd = utcBoundaryEnd(rawOptions.utcBoundaryEndJd);
   const utcOffsetMinutes = normalizeOffset(rawOptions.utcOffsetMinutes ?? CHINA_OFFSET_MINUTES);
   const mode = normalizeMode(rawOptions.mode ?? CALENDAR_MODE.HISTORICAL);
   const eventAccuracy = normalizeEventAccuracy(rawOptions.eventAccuracy === undefined ? 'mid' : rawOptions.eventAccuracy);
@@ -283,7 +286,7 @@ export function getQiShuoYear(civilYear, rawOptions = {}) {
     second: 0,
     offsetMinutes: utcOffsetMinutes,
   }).toJulianTime().jdUT1;
-  const options = { mode, dayBoundaryMode, utcOffsetMinutes, meridianDeg, eventAccuracy };
+  const options = { mode, dayBoundaryMode, utcOffsetMinutes, utcBoundaryEndJd, meridianDeg, eventAccuracy };
   const events = [];
   if (includeSolarTerms) events.push(...solarEvents(start, end, 24, options));
   if (includePentads) {

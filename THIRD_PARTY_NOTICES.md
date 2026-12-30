@@ -10,6 +10,13 @@ The runtime package contains selected numerical coefficients, JavaScript
 evaluators, fitted correction coefficients, and a compressed historical
 civil-day profile. Model and data sources are credited below.
 
+## Delta-T
+
+Short-term ΔT values use IERS Bulletin A (17 December 2026).
+The 200-year Hermite bridge and long-term extrapolation adapted from
+the earlier js-ephemeris-lite periodic model are not IERS predictions.
+<https://datacenter.iers.org/bulletins.php>
+
 ## Upstream calendar materials
 
 The following materials originate from **Shou Xing Tian Wen Li / Shou Xing

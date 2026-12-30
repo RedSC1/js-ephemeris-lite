@@ -39,15 +39,15 @@ test('Delta T decimal-year model matches the historical and future regression ve
     [2026, 69.11], [2026.5, 69.182374145169661],
     [2027, 69.3090088], [2027.5, 69.406981754261039],
     [2027.978082191781, 69.502062],
-    [2028, 69.506533449499642], [2030, 69.93417226263962],
-    [2050, 76.3378921926207], [2100, 109.07749479585654],
-    [2200, 244.31863448227213], [2500, 1167.0686628600656],
-    [2800, 2769.53125], [3000, 4167.03125],
+    [2028, 69.50653226035581], [2030, 69.92404625629857],
+    [2050, 75.12918044167697], [2100, 95.94877435888078],
+    [2200, 167.13572676517316], [2500, 855.8079820551554],
+    [2800, 2591.81562783489], [3000, 4266.494523492896],
   ];
   for (const [year, expected] of vectors) near(deltaTSeconds(year), expected);
   assert.equal(DELTA_T_INFO.annualInterpolation, 'Catmull-Rom cubic Hermite');
   assert.equal(DELTA_T_INFO.annualEndYear, 2026);
-  assert.equal(DELTA_T_INFO.futureFormulaStartYear, 2800);
+  assert.equal(DELTA_T_INFO.futureFormulaStartYear, 2227.978082191781);
 });
 
 test('the repaired -720 join is continuous in value and first derivative', () => {
@@ -63,7 +63,7 @@ test('the repaired -720 join is continuous in value and first derivative', () =>
 
 test('the IERS-to-future Delta T join is continuous in value and first derivative', () => {
   const h = 1e-5;
-  for (const boundary of [2026, 2027, 2027.978082191781, 2800]) {
+  for (const boundary of [2026, 2027, 2027.978082191781, 2227.978082191781]) {
     near(deltaTSeconds(boundary - 1e-9), deltaTSeconds(boundary + 1e-9), 1e-7);
     const leftRate = (deltaTSeconds(boundary) - deltaTSeconds(boundary - h)) / h;
     const rightRate = (deltaTSeconds(boundary + h) - deltaTSeconds(boundary)) / h;

@@ -36,6 +36,8 @@ export interface CalendarOptions {
   dayBoundaryMode?: CalendarDayBoundaryMode;
   /** Clock offset used by fixed-utc-offset boundaries and civil-time conversion. */
   utcOffsetMinutes?: number;
+  /** First local midnight at or after this nominal UTC JD uses UT1. Infinity keeps UTC. */
+  utcBoundaryEndJd?: number;
   /** Required only for mean-solar-meridian boundaries. */
   meridianDeg?: number;
 }

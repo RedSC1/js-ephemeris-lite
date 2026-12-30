@@ -5,8 +5,8 @@ model's own obliquity and CIO/EO transport from Taiyin C++ v1.4.0. The fixed
 J2000 coefficient frame is unchanged. Historical Delta-T uses DE441 tidal
 acceleration with separate source baselines and Hermite joins; the annual
 interpolation before 2026 is retained. Future Delta-T uses the 2026-12-17 IERS
-Bulletin A short-term forecast knots and a Skyfield-style Hermite bridge to
-the SMH 2016 parabola at 2800. Eclipse geometry
+Bulletin A short-term forecast knots and a 200-year Hermite bridge to
+a quadratic trend with periodic terms. Eclipse geometry
 uses 1737.4 km for both solar and lunar eclipse limbs. Hybrid classification
 uses the limiting axis intersection at actual central contacts, rather than
 10-second offsets. The coefficient prefixes, event precision tiers and public

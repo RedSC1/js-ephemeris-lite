@@ -7,6 +7,11 @@
 本包分发经过筛选的数值系数、JavaScript 求值器、本项目拟合的修正系数、
 历史历法数据和中国年号数据。具体来源如下。
 
+## ΔT
+
+短期 ΔT 预测节点来自 2026 年 12 月 17 日的 IERS Bulletin A。其后的 200 年 Hermite 过渡和长期周期外推基于早期 js-ephemeris-lite 模型，不属于 IERS 预测。
+<https://datacenter.iers.org/bulletins.php>
+
 ## 寿星天文历
 
 本项目下列材料来源于许剑伟编写的《寿星天文历／寿星万年历》：

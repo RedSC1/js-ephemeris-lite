@@ -1,3 +1,4 @@
+import { linearLongitude } from './linear-longitude.js';
 import { PLANET_EPOCH_JD, PLANET_PHASE_DAYS } from './planet-constants.js';
 import { planetTheoryToJ2000 } from './planet-frame.js';
 
@@ -33,6 +34,7 @@ export function createDirectPlanetModel(L, B, R, {
   evaluateBasis = monomialBasis,
   prefixCounts,
   accuracyLimits,
+  splitLongitude = false,
   scaleDays = PLANET_PHASE_DAYS,
 } = {}) {
   const coordinateGroups = [L, B, R].map((axis, coordinate) =>
@@ -47,7 +49,14 @@ export function createDirectPlanetModel(L, B, R, {
     const x = (jd - PLANET_EPOCH_JD) / scaleDays;
     const { basis, derivative } = evaluateBasis(x, degree, scaleDays);
     const values = [0, 0, 0];
+    let longitudeCorrection = 0;
     const rates = [0, 0, 0];
+    // Keep the large secular term out of the sum at both light-time epochs.
+    function addLinear(amplitude, phase) {
+      values[0] += linearLongitude(jd - PLANET_EPOCH_JD, amplitude, scaleDays)
+        - 2 * amplitude * Math.sin(phase / 2) ** 2 * x;
+      rates[0] += amplitude * Math.cos(phase) / scaleDays;
+    }
     for (const group of groups) {
       if (!coordinates.includes(group.coordinate) || limits?.[group.coordinate] !== undefined) continue;
       let value = 0;
@@ -56,11 +65,23 @@ export function createDirectPlanetModel(L, B, R, {
       for (let i = 0; i < coefficients.length; i += 3) {
         const amplitude = coefficients[i];
         const frequency = coefficients[i + 2];
+        if (splitLongitude && group.coordinate === 0 && group.degree === 1 && frequency === 0) {
+          addLinear(amplitude, coefficients[i + 1]);
+          continue;
+        }
         const argument = coefficients[i + 1] + frequency * tau;
         value += amplitude * Math.cos(argument);
         rate -= amplitude * frequency * Math.sin(argument) / MILLENNIUM_DAYS;
       }
-      values[group.coordinate] += basis[group.degree] * value;
+      const previous = values[group.coordinate], term = basis[group.degree] * value;
+      const sum = previous + term;
+      // Compensate cancellation between Earth longitude powers before
+      // differencing light-time positions near the series limits.
+      if (splitLongitude && group.coordinate === 0) {
+        longitudeCorrection += Math.abs(previous) >= Math.abs(term)
+          ? (previous - sum) + term : (term - sum) + previous;
+      }
+      values[group.coordinate] = sum;
       rates[group.coordinate] += derivative[group.degree] * value + basis[group.degree] * rate;
     }
     if (limits) {
@@ -73,6 +94,10 @@ export function createDirectPlanetModel(L, B, R, {
           for (let index = 0; index < end; index += 3) {
             const amplitude = coefficients[index];
             const frequency = coefficients[index + 2];
+            if (splitLongitude && coordinate === 0 && degree === 1 && frequency === 0) {
+              addLinear(amplitude, coefficients[index + 1]);
+              continue;
+            }
             const argument = coefficients[index + 1] + frequency * tau;
             const value = amplitude * Math.cos(argument);
             values[coordinate] += basis[degree] * value;
@@ -82,6 +107,7 @@ export function createDirectPlanetModel(L, B, R, {
         }
       }
     }
+    values[0] += longitudeCorrection;
     values[0] = Math.atan2(Math.sin(values[0]), Math.cos(values[0]));
     return { values, rates };
   }

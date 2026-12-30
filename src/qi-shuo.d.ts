@@ -7,6 +7,8 @@ export const LUNAR_PHASE_NAMES: Readonly<Record<number, string>>;
 
 export interface QiShuoYearOptions {
   utcOffsetMinutes?: number;
+  /** First local midnight at or after this nominal UTC JD uses UT1. Infinity keeps UTC. */
+  utcBoundaryEndJd?: number;
   mode?: CalendarMode;
   /** Event solver used only for this query; default mid. */
   eventAccuracy?: Accuracy;

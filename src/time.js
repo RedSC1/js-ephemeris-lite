@@ -128,7 +128,7 @@ const ANNUAL_DELTA_T = [
 ];
 const ANNUAL_END_YEAR = 2026;
 const FUTURE_START_YEAR = 2027.978082191781;
-const FUTURE_END_YEAR = 2800;
+const FUTURE_END_YEAR = FUTURE_START_YEAR + 200;
 
 function longTermDeltaT(year) {
   const u = (year - 1820) / 100;
@@ -141,7 +141,10 @@ function longTermDeltaTRate(year) {
 
 function futureDeltaT(year) {
   const u = (year - 1825) / 100;
-  return -320 + 32.5 * u * u;
+  // Offset sets the periodic model to 69.502062 s at the forecast end.
+  return -293.9754415302561 + 32.50725 * u * u
+    + 348.7880578 * Math.cos(0.41887902047863906 * u)
+    + 0.58635 * Math.sin(0.33756972584642919 * (year - 2013.91314));
 }
 
 function evaluateS15(year) {
@@ -245,7 +248,7 @@ function futureHermite(x, p0, p1, m0, m1) {
     + (x3 - x2) * m1;
 }
 
-// IERS Bulletin A, 2026-12-17, and Skyfield-style long-term cubic bridge.
+// IERS Bulletin A, 2026-12-17, and 200-year bridge to the periodic model.
 // Pre-2026 annual interpolation and historical tidal correction are unchanged.
 function futureJoinDeltaT(year) {
   const p0 = 69.11, p1 = 69.3090088, p2 = 69.502062;
@@ -256,7 +259,7 @@ function futureJoinDeltaT(year) {
     const span = FUTURE_END_YEAR - FUTURE_START_YEAR;
     return futureHermite((year - FUTURE_START_YEAR) / span, p2,
       futureDeltaT(FUTURE_END_YEAR), m2 * span,
-      65 * (FUTURE_END_YEAR - 1825) / 10000 * span);
+      0.9710321129081669 * span /* periodic derivative at the join */);
   }
   if (year >= 2027) {
     const span = FUTURE_START_YEAR - 2027;
@@ -651,6 +654,6 @@ export const DELTA_T_INFO = Object.freeze({
   annualStartYear: ANNUAL_START_YEAR,
   annualEndYear: ANNUAL_END_YEAR,
   futureFormulaStartYear: FUTURE_END_YEAR,
-  futureModel: 'Skyfield-style cubic bridge to SMH 2016 long-term parabola',
+  futureModel: '200-year Hermite bridge to anchored 1500 / 18.613-year cycles',
   annualInterpolation: 'Catmull-Rom cubic Hermite',
 });
