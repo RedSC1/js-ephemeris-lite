@@ -24,7 +24,7 @@ export function validateSkyBody(body) {
 }
 
 /** Internal factory: the caller supplies the planetary state resolver. */
-export function createApparentEvaluator(planetHeliocentricState) {
+export function createApparentEvaluator(planetHeliocentricState, validateBody = validateSkyBody) {
   // All states here are heliocentric J2000 ecliptic, AU and AU/day. Never feed
   // the native km-valued geocentric lunar state into a planetary correction.
   function heliocentricState(body, jdTT, accuracy) {
@@ -63,7 +63,7 @@ export function createApparentEvaluator(planetHeliocentricState) {
 
   /** Low-level internal geometry also used for physical illumination. */
   function apparentGeometry(body, jdTT, options = {}) {
-    validateSkyBody(body);
+    validateBody(body);
     finite(jdTT, 'jdTT');
     const frame = options.frame ?? SKY_FRAME.TRUE_OF_DATE;
     if (!Object.values(SKY_FRAME).includes(frame)) throw new RangeError(`unsupported sky frame: ${frame}`);
