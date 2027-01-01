@@ -7,7 +7,7 @@ import {
   calculateHouses, housePosition, housePositionFromEcliptic, type ExternalEphemerisTarget, type HouseResult, type HouseSystem,
   LUNAR_POINTS, lunarPointState, type LunarPoint,
   type SiderealZodiac, trueOfDateToSiderealVector, toSiderealVector,
-} from 'astrology-core-lite';
+} from './index.js';
 import { detectAspects, MAJOR_ASPECTS, type AspectDefinition, type AspectResult } from './aspects.js';
 import type { ArabicPartDefinition } from './parts.js';
 import { zodiacPosition, type ZodiacSign } from './zodiac.js';
@@ -31,6 +31,8 @@ export interface WesternChartInput {
 }
 
 export interface WesternChartPoint {
+  tropicalLongitudeDeg: number;
+  tropicalLatitudeDeg: number;
   id: string;
   name: string;
   kind: string;
@@ -59,6 +61,7 @@ export interface WesternChartPart {
 }
 
 export interface WesternChart {
+  housePlacement: 'longitude' | 'geometric';
   time: JulianTime;
   location: Readonly<{ longitudeDeg: number; latitudeDeg: number }>;
   houses: HouseResult;
@@ -131,9 +134,13 @@ function siderealHouses(houses: HouseResult, zodiac: SiderealZodiac, jdTT: numbe
     const vector: [number, number, number] = [Math.cos(longitude), Math.sin(longitude), 0];
     return spherical(trueOfDateToSiderealVector(vector, zodiac, jdTT)).longitudeDeg;
   };
-  return Object.freeze({ ...houses, ascendantDeg: convert(houses.ascendantDeg),
+  const ascendantDeg = convert(houses.ascendantDeg);
+  const cusps = houses.resolvedSystem === 'whole-sign'
+    ? Array.from({ length: 12 }, (_, i) => ((Math.floor(ascendantDeg / 30) + i) % 12) * 30)
+    : houses.cuspsDeg.map(convert);
+  return Object.freeze({ ...houses, ascendantDeg,
     midheavenDeg: convert(houses.midheavenDeg), vertexDeg: convert(houses.vertexDeg),
-    eastPointDeg: convert(houses.eastPointDeg), cuspsDeg: Object.freeze(houses.cuspsDeg.map(convert)) });
+    eastPointDeg: convert(houses.eastPointDeg), cuspsDeg: Object.freeze(cusps) });
 }
 
 function ref(longitudes: ReadonlyMap<string, number>, id: string): number {
@@ -143,6 +150,8 @@ function ref(longitudes: ReadonlyMap<string, number>, id: string): number {
 }
 
 export function calculateWesternChart(input: WesternChartInput): WesternChart {
+  if (input.housePlacement !== undefined && !['longitude', 'geometric'].includes(input.housePlacement))
+    throw new RangeError('unknown house placement');
   if (!(input.time instanceof JulianTime)) throw new TypeError('time must be a JulianTime');
   if (!Array.isArray(input.targets) || input.targets.length === 0) throw new TypeError('targets must not be empty');
   const zodiacSystem = input.zodiac ?? 'tropical';
@@ -167,7 +176,7 @@ export function calculateWesternChart(input: WesternChartInput): WesternChart {
     const zodiac = zodiacPosition(state.longitudeDeg);
     // Local geometry is independent of the displayed zodiac and reference plane.
     const geometric = input.housePlacement === 'geometric';
-    const direction = geometric && zodiacSystem !== 'tropical' ? tropicalState() : state;
+    const direction = zodiacSystem !== 'tropical' ? tropicalState() : state;
     const placement = geometric ? housePositionFromEcliptic({
       armcDeg: tropicalHouses.armcDeg, latitudeDeg: input.location.latitudeDeg,
       trueObliquityDeg: iau2000bNutation(input.time.jdTT).trueObliquity * 180 / Math.PI,
@@ -181,6 +190,7 @@ export function calculateWesternChart(input: WesternChartInput): WesternChart {
       kind: typeof target === 'string' ? 'body' : target.kind,
       ...(glyphId ? { glyphId } : {}),
       longitudeDeg: state.longitudeDeg, latitudeDeg: state.latitudeDeg, distanceAu: state.distanceAu,
+      tropicalLongitudeDeg: direction.longitudeDeg, tropicalLatitudeDeg: direction.latitudeDeg,
       longitudeSpeedDegPerDay: state.longitudeSpeedDegPerDay,
       retrograde: state.longitudeSpeedDegPerDay < 0,
       sign: zodiac.sign, signIndex: zodiac.signIndex, signDegree: zodiac.degree,
@@ -218,6 +228,7 @@ export function calculateWesternChart(input: WesternChartInput): WesternChart {
   ];
   return Object.freeze({
     time: input.time,
+    housePlacement: input.housePlacement ?? 'longitude',
     location: Object.freeze({ ...input.location }), houses,
     points: Object.freeze(points), parts: Object.freeze(parts),
     aspects: input.aspects === false ? Object.freeze([]) : detectAspects(aspectPoints, input.aspects ?? MAJOR_ASPECTS),

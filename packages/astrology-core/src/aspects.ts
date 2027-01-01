@@ -77,12 +77,14 @@ export function detectAspects(
         if (orb > aspect.orbDeg) continue;
         let applying: boolean | null = null;
         if (Number.isFinite(a.longitudeSpeedDegPerDay) && Number.isFinite(b.longitudeSpeedDegPerDay)) {
-          const dt = 0.01;
-          const next = separation(
-            a.longitudeDeg + a.longitudeSpeedDegPerDay! * dt,
-            b.longitudeDeg + b.longitudeSpeedDegPerDay! * dt,
-          );
-          applying = Math.abs(next - aspect.angleDeg) < orb;
+          const relative = b.longitudeSpeedDegPerDay! - a.longitudeSpeedDegPerDay!;
+          const delta = ((b.longitudeDeg - a.longitudeDeg) % 360 + 540) % 360 - 180;
+          // The folded separation has a corner at conjunction and opposition.
+          if (orb > 0 && relative !== 0) {
+            const rate = sep === 0 ? Math.abs(relative) : sep === 180 ? -Math.abs(relative)
+              : Math.sign(delta) * relative;
+            applying = (sep - aspect.angleDeg) * rate < 0;
+          }
         }
         results.push(Object.freeze({
           point1: a.id, point2: b.id, aspect: aspect.id, angleDeg: aspect.angleDeg,

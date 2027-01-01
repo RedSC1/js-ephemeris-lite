@@ -1,7 +1,8 @@
 import { apparentBodyPosition, apparentBodyState } from 'js-ephemeris-lite/apparent';
 import type { Accuracy } from 'js-ephemeris-lite/accuracy';
+import { searchAngleCrossings } from 'js-ephemeris-lite/event-search';
 import { JulianTime } from 'js-ephemeris-lite/time';
-import { toSiderealVector, type SiderealZodiac } from 'astrology-core-lite';
+import { toSiderealVector, type SiderealZodiac } from './index.js';
 import { calculateWesternChart, type WesternChart, type WesternChartInput } from './chart.js';
 
 const TROPICAL_YEAR_DAYS = 365.242189;
@@ -137,4 +138,36 @@ export function calculateSolarReturn(input: Readonly<SolarReturnChartInput>): Re
   });
   const chart = calculateWesternChart({ ...chartInput, time: result.time });
   return Object.freeze({ ...result, chart });
+}
+
+export interface LunarReturnInput {
+  natalTime: JulianTime;
+  /** Search forward from this instant, inclusive. */
+  startTime: JulianTime;
+  accuracy?: Accuracy;
+  zodiac?: 'tropical' | SiderealZodiac;
+}
+
+export function findLunarReturnTime(input: LunarReturnInput) {
+  const zodiac = input.zodiac ?? 'tropical';
+  function longitude(jdTT: number) {
+    if (zodiac === 'tropical') return apparentBodyPosition('moon', jdTT,
+      { accuracy: input.accuracy, frame: 'true-of-date' }).longitudeDeg;
+    const position = apparentBodyPosition('moon', jdTT, { accuracy: input.accuracy, frame: 'j2000' });
+    const [x, y] = toSiderealVector(position.eclipticPositionAu, zodiac, jdTT);
+    return normDeg(Math.atan2(y, x) * 180 / Math.PI);
+  }
+  const start = input.startTime.jdTT, natalLongitudeDeg = longitude(input.natalTime.jdTT);
+  const [root] = searchAngleCrossings(longitude, natalLongitudeDeg, start, start + 32,
+    { stepDays: 1, toleranceDays: 1e-8 });
+  if (!root) throw new RangeError('no lunar return within 32 days');
+  const returnLongitudeDeg = longitude(root.time);
+  return { time: JulianTime.fromTT(root.time), zodiac, natalLongitudeDeg, returnLongitudeDeg,
+    errorArcSeconds: Math.abs(signedDeg(returnLongitudeDeg - natalLongitudeDeg)) * 3600 };
+}
+
+export function calculateLunarReturn(input: LunarReturnInput & Omit<WesternChartInput, 'time'>) {
+  const { natalTime, startTime, ...options } = input;
+  const result = findLunarReturnTime(input);
+  return { ...result, chart: calculateWesternChart({ ...options, time: result.time }) };
 }

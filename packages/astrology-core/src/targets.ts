@@ -35,16 +35,24 @@ export interface KeplerianTarget extends ExternalEphemerisTarget {
 }
 
 function eccentricAnomaly(mean: number, eccentricity: number): number {
-  let value = mean;
-  for (let i = 0; i < 20; i += 1) {
-    const delta = (value - eccentricity * Math.sin(value) - mean) / (1 - eccentricity * Math.cos(value));
-    value -= delta;
-    if (Math.abs(delta) < 1e-14) break;
+  if (!Number.isFinite(mean)) throw new RangeError('invalid mean anomaly');
+  // E - e sin(E) is increasing for elliptic orbits and |E - M| <= e.
+  const m = Math.atan2(Math.sin(mean), Math.cos(mean));
+  let lo = m - eccentricity, hi = m + eccentricity, value = m;
+  for (let i = 0; i < 80; i++) {
+    const residual = value - eccentricity * Math.sin(value) - m;
+    const delta = residual / (1 - eccentricity * Math.cos(value));
+    if (Math.abs(delta) <= 1e-14 || hi - lo <= 1e-14) return value;
+    if (residual > 0) hi = value;
+    else lo = value;
+    const next = value - delta;
+    value = next > lo && next < hi ? next : (lo + hi) / 2;
   }
-  return value;
+  throw new RangeError('Kepler equation did not converge');
 }
 
-export function keplerianBody(elements: KeplerianElements): KeplerianTarget {
+export function keplerianBody(input: KeplerianElements): KeplerianTarget {
+  const elements = Object.freeze({ ...input });
   for (const [name, value] of Object.entries(elements)) {
     if (name !== 'id' && name !== 'name' && value !== undefined && !Number.isFinite(value)) {
       throw new TypeError(`${name} must be finite`);
@@ -53,7 +61,6 @@ export function keplerianBody(elements: KeplerianElements): KeplerianTarget {
   if (!elements.id) throw new TypeError('id must not be empty');
   if (!(elements.semiMajorAxisAu > 0)) throw new RangeError('semiMajorAxisAu must be positive');
   if (!(elements.eccentricity >= 0 && elements.eccentricity < 1)) throw new RangeError('only elliptic orbits are supported');
-  const frozen = Object.freeze({ ...elements });
   const equinoxToJ2000 = elements.equinoxJdTT === undefined ? undefined
     : transpose(meanEclipticOfDateMatrix(elements.equinoxJdTT));
   const position = (jdTT: number): readonly [number, number, number] => {
@@ -83,7 +90,7 @@ export function keplerianBody(elements: KeplerianElements): KeplerianTarget {
     kind: 'keplerian' as const,
     id: elements.id,
     name: elements.name ?? elements.id,
-    elements: frozen,
+    elements,
     heliocentricPosition: position,
     heliocentricState(jdTT: number) {
       const step = 0.001;

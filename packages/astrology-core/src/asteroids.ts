@@ -1,5 +1,5 @@
 import { ASTEROID, asteroidHeliocentricPosition, type Asteroid } from 'asteroid-ephemeris-lite';
-import type { ExternalEphemerisTarget } from 'astrology-core-lite';
+import type { ExternalEphemerisTarget } from './index.js';
 
 export { ASTEROID };
 

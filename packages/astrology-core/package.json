@@ -1,7 +1,7 @@
 {
   "name": "astrology-core-lite",
   "version": "0.1.0",
-  "description": "Shared astrological geometry for JavaScript chart libraries",
+  "description": "Astrological geometry, Western charts, progressions, returns and traditional timing",
   "type": "module",
   "license": "MPL-2.0",
   "author": "RedSC1",
@@ -16,9 +16,39 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./western": {
+      "types": "./dist/western.d.ts",
+      "default": "./dist/western.js"
+    },
+    "./returns": {
+      "types": "./dist/returns.d.ts",
+      "default": "./dist/returns.js"
+    },
+    "./progressions": {
+      "types": "./dist/progressions.d.ts",
+      "default": "./dist/progressions.js"
+    },
+    "./timing": {
+      "types": "./dist/timing.d.ts",
+      "default": "./dist/timing.js"
+    },
+    "./hamburg": {
+      "types": "./dist/hamburg.d.ts",
+      "default": "./dist/hamburg.js"
+    },
+    "./asteroids": {
+      "types": "./dist/asteroids.d.ts",
+      "default": "./dist/asteroids.js"
     }
   },
-  "files": ["dist", "README.md", "README.en.md", "LICENSE"],
+  "files": [
+    "dist",
+    "README.md",
+    "README.en.md",
+    "LICENSE",
+    "DATA_LICENSE.md"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "test": "npm run build && node --test test/*.test.mjs",
@@ -27,11 +57,26 @@
   "dependencies": {
     "js-ephemeris-lite": "^1.5.0"
   },
-  "engines": { "node": ">=18" },
-  "publishConfig": { "access": "public" },
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/RedSC1/js-ephemeris-lite.git",
     "directory": "packages/astrology-core"
+  },
+  "peerDependencies": {
+    "asteroid-ephemeris-lite": "^1.2.0"
+  },
+  "peerDependenciesMeta": {
+    "asteroid-ephemeris-lite": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "asteroid-ephemeris-lite": "^1.2.0"
   }
 }

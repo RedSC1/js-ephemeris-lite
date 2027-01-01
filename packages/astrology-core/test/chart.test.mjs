@@ -5,7 +5,7 @@ import {
   HAMBURG_POINT_GLYPHS, HARMONIC_ASPECTS, HERMETIC_LOTS, MINOR_ASPECTS, PART_OF_FORTUNE, annualProfection, calculateSolarReturn, calculateWesternChart,
   compareWesternCharts, essentialDignityRulers, evaluateEssentialDignity,
   evaluateTraditionalPlanetCondition, findMutualReceptions, keplerianBody, profectionCycle, siderealZodiac, wholeSignProfection,
-} from '../dist/index.js';
+} from 'astrology-core-lite/western';
 import { asteroid } from '../dist/asteroids.js';
 
 const input = {

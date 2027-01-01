@@ -1,4 +1,4 @@
-import { keplerianBody, type ExternalEphemerisTarget } from 'astrology-core-lite';
+import { keplerianBody, type ExternalEphemerisTarget } from './index.js';
 
 // James Neely, Matrix Magazine VII (1980), Table I, p. 8.
 // Same fixed J1900 mean ecliptic and Gaussian motion as Taiyin's

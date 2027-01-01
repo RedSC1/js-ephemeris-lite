@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { JulianTime } from 'js-ephemeris-lite/time';
-import { calculateWesternChart } from '../dist/index.js';
+import { calculateWesternChart } from 'astrology-core-lite/western';
 import {
   HAMBURG_HISTORICAL_MODEL,
   HAMBURG_POINTS,

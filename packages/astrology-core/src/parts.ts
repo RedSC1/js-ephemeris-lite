@@ -17,7 +17,8 @@ export interface ArabicPartDefinition {
 
 export function arabicPart(definition: ArabicPartDefinition): Readonly<ArabicPartDefinition> {
   if (!definition.id) throw new TypeError('Arabic part id must not be empty');
-  if (definition.dayFormula.length !== 3 || definition.nightFormula?.length !== 3) {
+  if (definition.dayFormula.length !== 3 ||
+      (definition.nightFormula !== undefined && definition.nightFormula.length !== 3)) {
     throw new TypeError('Arabic part formulas must be [anchor, plus, minus]');
   }
   return Object.freeze({
