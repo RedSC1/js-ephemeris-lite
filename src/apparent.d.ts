@@ -40,5 +40,22 @@ export const APPARENT_MODEL_INFO: Readonly<Record<string, string | boolean>>;
 /** Input JD(TT), output degrees and AU, true equinox of date by default. */
 export function apparentBodyPosition(body: SkyBody, jdTT: number, options?: ApparentOptions): ApparentPosition;
 export function apparentBodyState(body: SkyBody, jdTT: number, options?: ApparentOptions): ApparentState;
+export interface HeliocentricState {
+  position: EphemerisVector3;
+  velocity: EphemerisVector3;
+}
+export type HeliocentricStateEvaluator<T extends string = string> =
+  (body: T, jdTT: number, accuracy: Accuracy) => HeliocentricState;
+export type GenericApparentPosition<T extends string> = Omit<ApparentPosition, 'body'> & { body: T };
+export type GenericApparentState<T extends string> = Omit<ApparentState, 'body'> & { body: T };
+/** Builds the standard apparent-position pipeline around a heliocentric state source. */
+export function createApparentEvaluator<T extends string>(
+  evaluator: HeliocentricStateEvaluator<T>,
+  validateBody?: (body: T) => void,
+): {
+  apparentGeometry(body: T, jdTT: number, options?: ApparentOptions): unknown;
+  apparentBodyPosition(body: T, jdTT: number, options?: ApparentOptions): GenericApparentPosition<T>;
+  apparentBodyState(body: T, jdTT: number, options?: ApparentOptions): GenericApparentState<T>;
+};
 /** GAST in degrees. Input JD(UT1); optional explicit JD(TT). */
 export function greenwichSiderealTime(jdUT1: number, jdTT?: number): number;
